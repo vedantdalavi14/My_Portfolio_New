@@ -1,0 +1,91 @@
+%-------------------------
+% Modern Two-Column Resume
+% Author: Vedant Dalavi
+%-------------------------
+
+\documentclass[a4paper,11pt]{article}
+\usepackage{fontawesome5} % For icons
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Page setup
+\geometry{margin=1.2cm}
+\setlength{\columnsep}{1cm}
+\pagestyle{empty}
+
+% Section style
+\newcommand{\cvsection}[1]{
+  \vspace{8pt}
+  \textbf{\large\uppercase{#1}} \\[-3pt]
+  \color{gray}\rule{\linewidth}{0.4pt} \vspace{4pt}
+}
+
+% Item style
+\newcommand{\cvitem}[1]{\item #1}
+
+%-----------------------------------
+\begin{document}
+
+% ---------- Header ----------
+\begin{center}
+  {\Huge \textbf{VEDANT DHANAJI DALAVI}} \\[6pt]
+  \textbf{Python and Full Stack Developer} \\[6pt]
+  \faPhone \; +91 8618912020 \quad
+  \faEnvelope \; \href{mailto:vedantdalavi14@gmail.com}{vedantdalavi14@gmail.com} \\
+  \faGithub \; \href{https://github.com/vedantdalavi14}{github.com/vedantdalavi14} \quad
+  \faLinkedin \; \href{https://www.linkedin.com/in/vedant-dalavi-175419331/}{linkedin.com/in/vedant-dalavi-175419331} \\
+\end{center}
+
+% ---------- Two Column Layout ----------
+\begin{multicols}{2}
+
+% Left Column
+\cvsection{Profile Summary}
+A motivated and detail-oriented developer with a strong foundation in programming, databases, and web development. Proficient in Python, C, Java, and various web technologies. Experienced in building applications and analyzing data. Enthusiastic about applying analytical skills to solve real-world problems.
+
+\cvsection{Education}
+\textbf{Gogte Institute of Technology, Belagavi} \\
+Bachelor of Engineering in Computer Science and Engineering \hfill 2023 -- 2027 \\[4pt]
+\textbf{GSS College, Belagavi} \\
+Higher Secondary Education (PCMB) \hfill 2021 -- 2023 \\
+
+\cvsection{Skills}
+\begin{itemize}[leftmargin=*]
+  \cvitem{Languages \& Tools: Python, C, HTML, CSS, JavaScript, TypeScript, SQL}
+  \cvitem{Frameworks/Libraries: React, TailwindCSS, Node.js, Express.js, Swiper.js, Django, Flask, argparse}
+  \cvitem{Platforms \& DevOps: Firebase, Supabase, Vercel, Docker, GitHub Actions (Basic)}
+  \cvitem{Databases \& Messaging: PostgreSQL, MongoDB, Supabase Realtime, Formspree}
+  \cvitem{Software \& Tools: Figma, Blender, MATLAB, Adobe Illustrator, VSCode, PowerShell, Notion, Discord}
+  \cvitem{Operating Systems \& Environments: Linux (Ubuntu), Windows, Git, GitHub, CLI Tools}
+\end{itemize}
+
+\cvsection{Languages}
+\begin{itemize}[leftmargin=*]
+  \cvitem{English: Fluent}
+  \cvitem{Marathi: Fluent}
+  \cvitem{Hindi: Fluent}
+\end{itemize}
+
+% Right Column
+\columnbreak
+
+\cvsection{Projects}
+\begin{itemize}[leftmargin=*]
+    \cvitem{\textbf{GIT-TUTOR Online Learning Platform} – Front-end course platform built with HTML, CSS, JS, and Swiper.js. Fully responsive.}
+    \cvitem{\textbf{SnapShare Hybrid P2P File Sharing App} – Real-time P2P + cloud file sharing using WebRTC, Socket.IO, React, and Supabase.}
+    \cvitem{\textbf{Smart CSV Cleaner CLI Tool} – Python CLI tool to clean CSVs via flags and natural language. Uses 'argparse', 'pandas'.}
+    \cvitem{\textbf{AI-based Resume Analyzer} – Analyzes resumes using NLP (spaCy, regex). Built with Flask and Python. In Progress.}
+\end{itemize}
+
+\cvsection{Certifications}
+\begin{itemize}[leftmargin=*]
+  \cvitem{CS50x: Introduction to Computer Science – Harvard / edX (2024). Gained strong foundations in algorithms, data structures, and web development through hands-on projects.}
+  \cvitem{CS50: Introduction to Programming with Python – Harvard / edX (2025). Covered Python fundamentals, problem sets, and a final project. Strengthened programming and problem-solving skills.}
+  \cvitem{CS50: Introduction to Artificial Intelligence with Python – Harvard / edX (2025). Explored foundational AI concepts and completed hands-on projects.}
+\end{itemize}
+
+\end{multicols}
+\end{document}

@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --color-paper: #f4efe6;
+  --color-paper-2: #ebe4d6;
+  --color-ink: #141a24;
+  --color-ink-soft: #525a67;
+  --color-grass: #608f1b;
+  --color-grass-dark: #4b7214;
+  --color-sky: #8cc8f5;
+}
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-grass: var(--color-grass);
+  --color-grass-dark: var(--color-grass-dark);
+  --color-sky: var(--color-sky);
+  --font-pixel: var(--font-jersey);
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-instrument), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-pixel {
+  font-family: var(--font-jersey), monospace;
+  letter-spacing: -0.01em;
+}
+
+.font-mono-tech {
+  font-family: var(--font-jetbrains), monospace;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Pixel-notched corner clipping (1-step 4px & 2-step 6px pixel bevel) */
+.px-corners {
+  clip-path: polygon(
+    4px 0%,
+    calc(100% - 4px) 0%,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0% calc(100% - 4px),
+    0% 4px,
+    4px 4px
+  );
+}
+
+.px-corners-2 {
+  clip-path: polygon(
+    6px 0%,
+    calc(100% - 6px) 0%,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0% calc(100% - 6px),
+    0% 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px
+  );
+}
+
+/* Outer frame wrapping inner .px-corners content */
+.px-frame {
+  --bw: 3px;
+  --frame: var(--color-ink);
+  background-color: var(--frame);
+  padding: var(--bw);
+}
+
+/* Pixel laptop lid bevel */
+.px-lid {
+  clip-path: polygon(
+    4px 0%,
+    calc(100% - 4px) 0%,
+    100% 4px,
+    100% 100%,
+    0% 100%,
+    0% 4px
+  );
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-grass);
+}

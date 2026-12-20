@@ -1,0 +1,442 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+
+const LINES = [
+  "hi! i'm vedant",
+  "click the grass to walk!",
+  "python + next.js + three.js",
+  "check out my work ↓",
+];
+
+function makePixelTexture(
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D) => void
+): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  draw(ctx);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = false;
+  return tex;
+}
+
+function createTexturedMat(tex: THREE.CanvasTexture): THREE.MeshLambertMaterial {
+  return new THREE.MeshLambertMaterial({ map: tex });
+}
+
+export default function VoxelHeroCharacter() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [lineIndex, setLineIndex] = useState(0);
+  const [bubbleX, setBubbleX] = useState<number>(400);
+  const [bubbleSide, setBubbleSide] = useState<"left" | "right">("right");
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const scene = new THREE.Scene();
+
+    const displayW = container.clientWidth || window.innerWidth;
+    const displayH = container.clientHeight || 240;
+
+    // Render at 1/3x resolution and scale up with image-rendering: pixelated
+    const renderW = Math.max(120, Math.round(displayW / 3));
+    const renderH = Math.max(60, Math.round(displayH / 3));
+
+    const camera = new THREE.PerspectiveCamera(25, renderW / renderH, 0.1, 100);
+    camera.position.set(0, 1.55, 7.2);
+    camera.lookAt(0, 1.02, 0);
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+    renderer.setPixelRatio(1);
+    renderer.setSize(renderW, renderH, false);
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.imageRendering = "pixelated";
+    renderer.domElement.style.margin = "0 auto";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 1.65);
+    scene.add(ambient);
+
+    const sun = new THREE.DirectionalLight(0xfff9e8, 0.8);
+    sun.position.set(4, 10, 7);
+    scene.add(sun);
+
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    const fillNoise = (
+      ctx: CanvasRenderingContext2D,
+      w: number,
+      h: number,
+      palette: string[]
+    ) => {
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          ctx.fillStyle =
+            palette[(x * 7 + y * 13 + ((x ^ y) * 3)) % palette.length];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    };
+
+    const hairColors = ["#4b321d", "#5b3d24", "#3d2715", "#66452a"];
+    const hairTex = makePixelTexture(16, 16, (ctx) => {
+      fillNoise(ctx, 16, 16, hairColors);
+    });
+
+    const faceFrontTex = makePixelTexture(16, 16, (ctx) => {
+      fillNoise(ctx, 16, 16, ["#cba07c", "#c69974", "#d0a581"]);
+
+      // Messy brown hair bangs across top rows (matching screenshot)
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 16; x++) {
+          ctx.fillStyle = hairColors[(x * 5 + y * 11) % hairColors.length];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      [0, 1, 2, 4, 5, 8, 9, 12, 13, 14, 15].forEach((x, idx) => {
+        ctx.fillStyle = hairColors[idx % hairColors.length];
+        ctx.fillRect(x, 5, 1, 1);
+      });
+      [0, 1, 5, 13, 14, 15].forEach((x, idx) => {
+        ctx.fillStyle = hairColors[(idx + 1) % hairColors.length];
+        ctx.fillRect(x, 6, 1, 1);
+      });
+
+      // Big 2x3 dark eyes with white top-left glint pixel
+      ctx.fillStyle = "#221610";
+      ctx.fillRect(4, 8, 2, 3);
+      ctx.fillRect(10, 8, 2, 3);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(4, 8, 1, 1);
+      ctx.fillRect(10, 8, 1, 1);
+
+      // Rosy pixel cheeks
+      ctx.fillStyle = "#c97972";
+      ctx.fillRect(2, 11, 2, 1);
+      ctx.fillRect(12, 11, 2, 1);
+
+      // Small nose & mouth
+      ctx.fillStyle = "#b88561";
+      ctx.fillRect(7, 11, 2, 1);
+      ctx.fillStyle = "#a86b5b";
+      ctx.fillRect(6, 13, 4, 1);
+    });
+
+    const headSideTex = makePixelTexture(16, 16, (ctx) => {
+      fillNoise(ctx, 16, 16, ["#cba07c", "#c69974"]);
+      for (let y = 0; y < 6; y++) {
+        for (let x = 0; x < 16; x++) {
+          ctx.fillStyle = hairColors[(x * 3 + y * 9) % hairColors.length];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      for (let y = 6; y < 12; y++) {
+        for (let x = 10; x < 16; x++) {
+          ctx.fillStyle = hairColors[(x + y) % hairColors.length];
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      ctx.fillStyle = "#b88561";
+      ctx.fillRect(7, 8, 2, 3);
+    });
+
+    const sweaterFrontTex = makePixelTexture(16, 16, (ctx) => {
+      fillNoise(ctx, 16, 16, ["#16181e", "#1b1e25", "#121419"]);
+      ctx.fillStyle = "#252932";
+      ctx.fillRect(3, 10, 10, 1);
+      // White collared shirt peek at top neck
+      ctx.fillStyle = "#ebe9e4";
+      ctx.fillRect(5, 0, 6, 2);
+      ctx.fillStyle = "#d0d4da";
+      ctx.fillRect(6, 2, 4, 1);
+      ctx.fillStyle = "#16181e";
+      ctx.fillRect(7, 0, 2, 1);
+    });
+
+    const sweaterPlainTex = makePixelTexture(16, 16, (ctx) => {
+      fillNoise(ctx, 16, 16, ["#16181e", "#1b1e25", "#121419"]);
+    });
+
+    const sleeveTex = makePixelTexture(8, 12, (ctx) => {
+      fillNoise(ctx, 8, 12, ["#16181e", "#1b1e25", "#121419"]);
+      for (let y = 9; y < 12; y++) {
+        for (let x = 0; x < 8; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? "#cba07c" : "#c1946f";
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    });
+
+    const legTex = makePixelTexture(8, 12, (ctx) => {
+      fillNoise(ctx, 8, 12, ["#1c2436", "#222c40", "#181f2e"]);
+      for (let y = 10; y < 12; y++) {
+        for (let x = 0; x < 8; x++) {
+          ctx.fillStyle = y === 10 ? "#c3c7cf" : "#969ca8";
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    });
+
+    const character = new THREE.Group();
+    const startX = displayW < 768 ? 0.55 : 1.45;
+    character.position.set(startX, 0, 0.25);
+    scene.add(character);
+
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.64, 12),
+      new THREE.MeshBasicMaterial({
+        color: 0x3b5c0c,
+        transparent: true,
+        opacity: 0.45,
+      })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.01;
+    character.add(shadow);
+
+    const bodyRoot = new THREE.Group();
+    character.add(bodyRoot);
+
+    const legMat = createTexturedMat(legTex);
+    const armMat = createTexturedMat(sleeveTex);
+    const hairMat = createTexturedMat(hairTex);
+
+    const leftLegPivot = new THREE.Group();
+    leftLegPivot.position.set(-0.16, 0.62, 0);
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.3), legMat);
+    leftLeg.position.y = -0.31;
+    leftLegPivot.add(leftLeg);
+
+    const rightLegPivot = new THREE.Group();
+    rightLegPivot.position.set(0.16, 0.62, 0);
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.3), legMat);
+    rightLeg.position.y = -0.31;
+    rightLegPivot.add(rightLeg);
+    bodyRoot.add(leftLegPivot, rightLegPivot);
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.68, 0.34), [
+      createTexturedMat(sweaterPlainTex),
+      createTexturedMat(sweaterPlainTex),
+      createTexturedMat(sweaterPlainTex),
+      createTexturedMat(sweaterPlainTex),
+      createTexturedMat(sweaterFrontTex),
+      createTexturedMat(sweaterPlainTex),
+    ]);
+    torso.position.y = 0.96;
+    bodyRoot.add(torso);
+
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.44, 1.24, 0);
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 0.24), armMat);
+    leftArm.position.y = -0.26;
+    leftArmPivot.add(leftArm);
+
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.44, 1.24, 0);
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 0.24), armMat);
+    rightArm.position.y = -0.26;
+    rightArmPivot.add(rightArm);
+    bodyRoot.add(leftArmPivot, rightArmPivot);
+
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.3, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.82, 0.82), [
+      createTexturedMat(headSideTex),
+      createTexturedMat(headSideTex),
+      hairMat,
+      createTexturedMat(sweaterPlainTex),
+      createTexturedMat(faceFrontTex),
+      hairMat,
+    ]);
+    head.position.y = 0.41;
+    headGroup.add(head);
+    bodyRoot.add(headGroup);
+
+    const targetPos = new THREE.Vector3(character.position.x, 0, character.position.z);
+    let isWalking = false;
+    let lookTargetX = 0;
+    let waveTimer = 2.8;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      lookTargetX = THREE.MathUtils.clamp(nx * 0.35, -0.35, 0.35);
+    };
+
+    const handleClick = (e: MouseEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(bodyRoot.children, true);
+      if (hits.length > 0) {
+        setLineIndex((prev) => (prev + 1) % LINES.length);
+        waveTimer = 2.4;
+        return;
+      }
+
+      const hitPoint = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+        const maxX = (container.clientWidth || displayW) < 768 ? 1.5 : 3.4;
+        hitPoint.x = THREE.MathUtils.clamp(hitPoint.x, -maxX, maxX);
+        hitPoint.z = THREE.MathUtils.clamp(hitPoint.z, -1.0, 0.9);
+        targetPos.copy(hitPoint);
+        isWalking = true;
+      }
+    };
+
+    renderer.domElement.addEventListener("pointermove", handlePointerMove);
+    renderer.domElement.addEventListener("click", handleClick);
+
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || 240;
+      const rw = Math.max(120, Math.round(w / 3));
+      const rh = Math.max(60, Math.round(h / 3));
+      camera.aspect = rw / rh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(rw, rh, false);
+    };
+    window.addEventListener("resize", handleResize);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+    const tempVec = new THREE.Vector3();
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      const dist = character.position.distanceTo(targetPos);
+      if (isWalking && dist > 0.06) {
+        const dir = tempVec.copy(targetPos).sub(character.position).normalize();
+        character.position.addScaledVector(dir, Math.min(2.2 * dt, dist));
+
+        const targetAngle = Math.atan2(dir.x, dir.z);
+        let diff = targetAngle - character.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        character.rotation.y += diff * 0.18;
+
+        const swing = Math.sin(t * 11) * 0.65;
+        leftLegPivot.rotation.x = swing;
+        rightLegPivot.rotation.x = -swing;
+        leftArmPivot.rotation.x = -swing * 0.7;
+        rightArmPivot.rotation.x = swing * 0.7;
+        rightArmPivot.rotation.z *= 0.85;
+        bodyRoot.position.y = Math.abs(Math.sin(t * 11)) * 0.08;
+      } else {
+        isWalking = false;
+        let diff = 0 - character.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        character.rotation.y += diff * 0.09;
+
+        leftLegPivot.rotation.x *= 0.85;
+        rightLegPivot.rotation.x *= 0.85;
+        leftArmPivot.rotation.x *= 0.85;
+
+        if (waveTimer > 0) {
+          waveTimer = Math.max(0, waveTimer - dt);
+          const targetZ = 2.68 + Math.sin(t * 9) * 0.22;
+          rightArmPivot.rotation.z += (targetZ - rightArmPivot.rotation.z) * 0.22;
+          rightArmPivot.rotation.x *= 0.85;
+        } else {
+          rightArmPivot.rotation.z *= 0.88;
+          rightArmPivot.rotation.x *= 0.85;
+        }
+
+        bodyRoot.position.y = Math.sin(t * 2.4) * 0.025;
+      }
+
+      headGroup.rotation.y += (lookTargetX - headGroup.rotation.y) * 0.08;
+
+      renderer.render(scene, camera);
+
+      const cw = container.clientWidth || displayW;
+      const headWorld = new THREE.Vector3(
+        character.position.x,
+        2.05 + bodyRoot.position.y,
+        character.position.z
+      );
+      headWorld.project(camera);
+      const sx = ((headWorld.x + 1) / 2) * cw;
+      const side = sx > cw * 0.68 ? "left" : "right";
+      setBubbleSide(side);
+      setBubbleX(
+        side === "right"
+          ? Math.min(cw - 190, Math.max(16, sx + 22))
+          : Math.max(16, sx - 178)
+      );
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", handleResize);
+      renderer.domElement.removeEventListener("pointermove", handlePointerMove);
+      renderer.domElement.removeEventListener("click", handleClick);
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full">
+      <div
+        ref={containerRef}
+        role="button"
+        tabIndex={0}
+        aria-label="vedant on the meadow. click him to say hi, click the grass to make him walk there"
+        className="w-full cursor-pointer select-none focus-visible:outline-offset-[-6px]"
+        style={{ height: "240px" }}
+      />
+
+      {/* Pixel speech bubble with 2-step pixel tail */}
+      <div
+        aria-live="polite"
+        data-side={bubbleSide}
+        className="group/bubble pointer-events-none absolute top-[2%] left-0 z-20 transition-opacity duration-200 ease-[steps(2)]"
+        style={{ transform: `translateX(${bubbleX}px)` }}
+      >
+        <div
+          className="px-frame px-corners"
+          style={{ "--bw": "3px" } as React.CSSProperties}
+        >
+          <div className="px-corners bg-paper px-3 py-2 font-pixel text-[19px] leading-none whitespace-nowrap text-ink md:text-[22px]">
+            {LINES[lineIndex]}
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="-mt-px flex flex-col items-start group-data-[side=left]/bubble:items-end"
+        >
+          <span className="ml-3 block h-[3px] w-[12px] bg-ink group-data-[side=left]/bubble:mr-3 group-data-[side=left]/bubble:ml-0" />
+          <span className="ml-3 block h-[3px] w-[3px] bg-ink group-data-[side=left]/bubble:mr-3 group-data-[side=left]/bubble:ml-0" />
+        </div>
+      </div>
+    </div>
+  );
+}
