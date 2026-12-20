@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Eye, X } from "lucide-react";
-import { PROFILE, RIGHT_NOW, WHAT_I_USE } from "@/data/portfolio";
+import { Download, Eye } from "lucide-react";
+import { PROFILE, RIGHT_NOW } from "@/data/portfolio";
+import PdfModal from "./PdfModal";
 
 export default function AboutSection() {
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -11,7 +12,7 @@ export default function AboutSection() {
     <section id="about" className="py-20 md:py-28">
       <div className="mx-auto w-full max-w-[1240px] px-4 md:px-8">
         <div className="grid gap-12 md:grid-cols-12 md:gap-10 lg:gap-16">
-          {/* Left Bio (7 columns) */}
+          {/* Left Bio (7 columns) — based on Vedant_Resume.pdf */}
           <div className="md:col-span-7">
             <h2
               data-reveal="true"
@@ -23,51 +24,31 @@ export default function AboutSection() {
               data-reveal="true"
               className="mt-8 max-w-[34ch] text-[21px] leading-snug font-medium text-ink md:mt-10 md:text-[26px]"
             >
-              i&apos;m vedant, a computer science undergrad from belagavi. i build
-              full-stack web apps and python/ai tools.
+              i&apos;m vedant, a computer science student and software &amp;
+              full-stack developer with hands-on web and mobile app experience.
             </p>
             <p
               data-reveal="true"
-              className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink-soft md:text-[19px]"
+              data-reveal-delay="0.06"
+              className="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-ink-soft md:text-[19px]"
             >
-              i started with front-end fundamentals and completed harvard&apos;s
-              cs50x, cs50 python and cs50 ai — then moved into building
-              peer-to-peer file sharing systems, rest apis and nlp utilities.
+              i build real-world projects using python, react, node.js, react
+              native (expo), and modern databases like postgresql, mongodb,
+              firebase, and supabase. during my internship at borngenius, i
+              worked across feature development, debugging, api integration, aws
+              deployment, and performance optimization.
             </p>
             <p
               data-reveal="true"
-              className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink-soft md:text-[19px]"
+              data-reveal-delay="0.12"
+              className="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-ink-soft md:text-[19px]"
             >
-              i like clean code, practical engineering and shipping software
-              that feels thoughtful.
+              i&apos;m passionate about creating scalable, user-friendly
+              software solutions and continuously learning new technologies.
             </p>
-
-            <div data-reveal="true" className="mt-8 flex flex-wrap gap-3">
-              <a
-                href={PROFILE.resumePdf}
-                download="Vedant_Dalavi_Resume.pdf"
-                className="group px-frame px-corners-2 inline-block transition-transform duration-150 ease-[steps(2)] hover:-translate-y-1 active:translate-y-0"
-              >
-                <span className="px-corners-2 flex items-center gap-2 px-5 py-3 font-pixel text-[21px] leading-none tracking-wide bg-ink text-paper">
-                  <Download className="w-[17px] h-[17px]" />
-                  <span>download resume</span>
-                </span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setResumeOpen(true)}
-                className="group px-frame px-corners-2 inline-block transition-transform duration-150 ease-[steps(2)] hover:-translate-y-1 active:translate-y-0 cursor-pointer"
-              >
-                <span className="px-corners-2 flex items-center gap-2 px-5 py-3 font-pixel text-[21px] leading-none tracking-wide bg-paper text-ink">
-                  <Eye className="w-[17px] h-[17px]" />
-                  <span>preview cv</span>
-                </span>
-              </button>
-            </div>
           </div>
 
-          {/* Right Status & Stack Card (5 columns) */}
+          {/* Right Card: Right Now + My Resume (Preview & Download buttons) */}
           <div className="md:col-span-5 md:pt-3">
             <div data-reveal="true">
               <div
@@ -104,22 +85,31 @@ export default function AboutSection() {
 
                   <div className="mt-6">
                     <h3 className="font-pixel text-[28px] leading-none text-ink md:text-[32px]">
-                      what i use
+                      my resume
                     </h3>
-                    <ul className="mt-4 flex flex-wrap gap-2">
-                      {WHAT_I_USE.map((tech) => (
-                        <li key={tech}>
-                          <span
-                            className="px-frame px-corners inline-block"
-                            style={{ "--bw": "2px" } as React.CSSProperties}
-                          >
-                            <span className="px-corners flex items-center gap-2 px-3 py-1.5 font-pixel text-[18px] leading-none bg-paper text-ink">
-                              {tech}
-                            </span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setResumeOpen(true)}
+                        className="group px-frame px-corners-2 inline-block transition-transform duration-150 ease-[steps(2)] hover:-translate-y-1 active:translate-y-0 cursor-pointer"
+                      >
+                        <span className="px-corners-2 flex items-center gap-2 px-4 py-2.5 font-pixel text-[20px] leading-none tracking-wide bg-ink text-paper">
+                          <Eye className="w-[16px] h-[16px]" />
+                          <span>preview resume</span>
+                        </span>
+                      </button>
+
+                      <a
+                        href={PROFILE.resumePdf}
+                        download={PROFILE.resumeFileName}
+                        className="group px-frame px-corners-2 inline-block transition-transform duration-150 ease-[steps(2)] hover:-translate-y-1 active:translate-y-0"
+                      >
+                        <span className="px-corners-2 flex items-center gap-2 px-4 py-2.5 font-pixel text-[20px] leading-none tracking-wide bg-grass text-paper">
+                          <Download className="w-[16px] h-[16px] stroke-[2.5]" />
+                          <span>download resume</span>
+                        </span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -128,60 +118,15 @@ export default function AboutSection() {
         </div>
       </div>
 
-      {/* Resume Preview Modal */}
-      {resumeOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/75 flex items-center justify-center p-4"
-          onClick={() => setResumeOpen(false)}
-        >
-          <div
-            className="px-frame px-corners max-w-3xl w-full"
-            style={{ "--bw": "3px" } as React.CSSProperties}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-corners bg-paper p-5">
-              <div className="flex items-center justify-between border-b-[3px] border-ink pb-3 mb-4">
-                <h3 className="font-pixel text-[34px] text-ink leading-none">
-                  vedant dalavi · resume
-                </h3>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={PROFILE.resumePdf}
-                    download="Vedant_Dalavi_Resume.pdf"
-                    className="px-frame px-corners-2 inline-block"
-                    style={{ "--bw": "2px" } as React.CSSProperties}
-                  >
-                    <span className="px-corners-2 flex items-center gap-1.5 px-3 py-1.5 font-pixel text-[18px] leading-none bg-grass text-paper">
-                      <Download className="w-3.5 h-3.5" />
-                      <span>pdf</span>
-                    </span>
-                  </a>
-                  <button
-                    type="button"
-                    aria-label="close resume preview"
-                    onClick={() => setResumeOpen(false)}
-                    className="flex size-9 items-center justify-center bg-ink text-paper cursor-pointer"
-                  >
-                    <X className="w-4 h-4 stroke-[2.5]" />
-                  </button>
-                </div>
-              </div>
-              <div
-                className="px-frame px-corners max-h-[72vh] overflow-y-auto"
-                style={{ "--bw": "2px" } as React.CSSProperties}
-              >
-                <div className="px-corners bg-paper-2 p-2">
-                  <img
-                    src={PROFILE.resumePreview}
-                    alt="Vedant Dalavi Resume"
-                    className="w-full h-auto"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Custom PDF.js Canvas Viewer */}
+      <PdfModal
+        open={resumeOpen}
+        onClose={() => setResumeOpen(false)}
+        title="vedant dalavi · resume"
+        subtitle={PROFILE.resumeFileName}
+        pdfUrl={PROFILE.resumePdf}
+        downloadName={PROFILE.resumeFileName}
+      />
     </section>
   );
 }

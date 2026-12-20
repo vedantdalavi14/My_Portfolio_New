@@ -1,23 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Award, GraduationCap, X } from "lucide-react";
+import { ArrowUpRight, Award, BrainCircuit, X } from "lucide-react";
 import { CREDENTIALS, PROFILE, type CredentialCard } from "@/data/portfolio";
 
 export default function CredentialsSection() {
   const [selected, setSelected] = useState<CredentialCard | null>(null);
 
   return (
-    <section id="credentials" className="py-20 md:py-28">
+    <section id="certifications" className="bg-paper py-20 md:py-28">
       <div className="mx-auto w-full max-w-[1240px] px-4 md:px-8">
-        <h2
-          data-reveal="true"
-          className="font-pixel text-[clamp(48px,7.5vw,108px)] leading-[0.9] text-ink"
-        >
-          credentials &amp; study
-        </h2>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <h2
+            data-reveal="true"
+            className="font-pixel text-[clamp(48px,7.5vw,108px)] leading-[0.9] text-ink"
+          >
+            certifications.
+          </h2>
+          <p
+            data-reveal="true"
+            data-reveal-delay="0.08"
+            className="max-w-[46ch] text-[17px] leading-[1.6] text-ink-soft md:text-[18px]"
+          >
+            verified harvard cs50 credentials across computer science
+            fundamentals, python engineering, and artificial intelligence.
+          </p>
+        </div>
 
-        <div className="mt-10 md:mt-14">
+        <div className="mt-8 md:mt-10">
           <h3 data-reveal="true" className="[&_span]:leading-[1.25]">
             <span
               className="px-frame px-corners inline-block"
@@ -28,7 +38,7 @@ export default function CredentialsSection() {
                   className="inline-block size-2 bg-grass"
                   aria-hidden="true"
                 />
-                <span>b.e. cse &amp; harvard cs50 series · view profile on</span>
+                <span>harvard / edx cs50 series · view profile on</span>
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
@@ -42,62 +52,80 @@ export default function CredentialsSection() {
             </span>
           </h3>
 
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:mt-5">
+          {/* Balanced 3-per-row Grid */}
+          <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {CREDENTIALS.map((item, idx) => {
-              const clickable = Boolean(item.image || item.certificateUrl);
               return (
                 <li
                   key={item.id}
                   data-reveal="true"
-                  data-reveal-delay={(idx * 0.05).toFixed(2)}
-                  className="group"
+                  data-reveal-delay={(idx * 0.08).toFixed(2)}
+                  className="group flex"
                 >
-                  <div
-                    onClick={() => clickable && setSelected(item)}
-                    role={clickable ? "button" : undefined}
-                    tabIndex={clickable ? 0 : undefined}
-                    onKeyDown={(e) => {
-                      if (clickable && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        setSelected(item);
-                      }
-                    }}
-                    className={`px-frame px-corners transition-transform duration-150 ease-[steps(2)] group-hover:-translate-y-1.5 ${
-                      clickable ? "cursor-pointer" : ""
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => setSelected(item)}
+                    className="px-frame px-corners w-full text-left transition-transform duration-150 ease-[steps(2)] group-hover:-translate-y-1.5 cursor-pointer block"
                     style={{ "--bw": "3px" } as React.CSSProperties}
                   >
-                    <div className="px-corners overflow-hidden flex flex-col justify-between bg-paper p-5 min-h-[168px]">
+                    <div className="px-corners overflow-hidden flex h-full flex-col justify-between bg-paper-2 p-5 md:p-6">
                       <div>
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1.5 font-pixel text-[17px] leading-none text-grass">
-                            {item.id === "git-belagavi" ? (
-                              <GraduationCap className="w-4 h-4" />
-                            ) : (
-                              <Award className="w-4 h-4" />
-                            )}
+                        {/* Header badge + year */}
+                        <div className="flex items-center justify-between gap-2 mb-4">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border-2 border-ink bg-paper font-pixel text-[17px] leading-none text-grass">
+                            <Award className="w-3.5 h-3.5" />
                             <span>{item.badge}</span>
                           </span>
-                          <span className="font-pixel text-[16px] leading-none text-ink-soft">
+                          <span className="px-2.5 py-1 bg-ink text-paper font-pixel text-[17px] leading-none">
                             {item.year}
                           </span>
                         </div>
-                        <h4 className="font-pixel text-[26px] leading-[0.95] text-ink">
+
+                        {/* Uniform 16:10 Certificate Preview Slot */}
+                        <div className="mb-5 border-2 border-ink bg-paper overflow-hidden aspect-[16/10] flex items-center justify-center p-2.5">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              loading="lazy"
+                              className="h-full w-full object-contain transition-transform duration-200 ease-[steps(2)] group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-paper via-paper-2 to-sky/30 border border-ink/20 p-4 text-center transition-transform duration-200 ease-[steps(2)] group-hover:scale-[1.03]">
+                              <span className="flex size-11 items-center justify-center bg-ink text-paper mb-2.5">
+                                <BrainCircuit className="w-6 h-6 text-grass" />
+                              </span>
+                              <p className="font-pixel text-[24px] leading-none text-ink">
+                                HARVARD · CS50 AI
+                              </p>
+                              <p className="mt-1.5 text-[11px] font-mono-tech text-ink-soft">
+                                search · optimization · ml · neural nets
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        <h4 className="font-pixel text-[30px] leading-[0.95] text-ink">
                           {item.title}
                         </h4>
-                        <p className="mt-1.5 text-[14px] leading-snug text-ink-soft">
+                        <p className="mt-1.5 text-[15px] font-medium leading-snug text-ink-soft">
                           {item.subtitle}
+                        </p>
+                        <p className="mt-3 text-[14px] leading-relaxed text-ink/85">
+                          {item.description}
                         </p>
                       </div>
 
-                      {clickable && (
-                        <div className="mt-4 flex items-center justify-between border-t-2 border-ink/15 pt-2 font-pixel text-[17px] leading-none text-ink">
-                          <span>view certificate</span>
-                          <ArrowUpRight className="w-4 h-4 stroke-[2.25]" />
-                        </div>
-                      )}
+                      <div className="mt-5 flex items-center justify-between border-t-[3px] border-ink/20 pt-3 font-pixel text-[19px] leading-none text-ink group-hover:text-grass transition-colors">
+                        <span>
+                          {item.certificateUrl
+                            ? "view certificate"
+                            : "view coursework"}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 stroke-[2.5] transition-transform duration-150 ease-[steps(2)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 </li>
               );
             })}
@@ -136,7 +164,7 @@ export default function CredentialsSection() {
                 </button>
               </div>
 
-              {selected.image && (
+              {selected.image ? (
                 <div
                   className="px-frame px-corners mb-4"
                   style={{ "--bw": "2px" } as React.CSSProperties}
@@ -147,6 +175,23 @@ export default function CredentialsSection() {
                       alt={selected.title}
                       className="w-full max-h-[54vh] object-contain mx-auto"
                     />
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="px-frame px-corners mb-4"
+                  style={{ "--bw": "2px" } as React.CSSProperties}
+                >
+                  <div className="px-corners bg-paper-2 p-8 text-center">
+                    <span className="inline-flex size-12 items-center justify-center bg-ink text-paper mb-3">
+                      <BrainCircuit className="w-6 h-6 text-grass" />
+                    </span>
+                    <p className="font-pixel text-[30px] leading-none text-ink">
+                      CS50: Introduction to Artificial Intelligence with Python
+                    </p>
+                    <p className="mt-2 text-[13px] font-mono-tech text-ink-soft">
+                      Harvard University / edX · 2025
+                    </p>
                   </div>
                 </div>
               )}

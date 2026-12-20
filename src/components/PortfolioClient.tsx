@@ -6,9 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import Navbar from "./Navbar";
 import HeroSection from "./HeroSection";
-import CredentialsSection from "./CredentialsSection";
-import ProjectsSection from "./ProjectsSection";
 import AboutSection from "./AboutSection";
+import ExperienceSection from "./ExperienceSection";
+import ProjectsSection from "./ProjectsSection";
+import SkillsSection from "./SkillsSection";
+import CredentialsSection from "./CredentialsSection";
 import ContactFooter from "./ContactFooter";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -130,9 +132,11 @@ export default function PortfolioClient() {
 
       <main>
         <HeroSection onNavigate={handleNavigate} />
-        <CredentialsSection />
-        <ProjectsSection />
         <AboutSection />
+        <ExperienceSection />
+        <ProjectsSection />
+        <SkillsSection />
+        <CredentialsSection />
         <ContactFooter onNavigate={handleNavigate} />
       </main>
     </>

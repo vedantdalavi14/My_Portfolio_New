@@ -353,6 +353,16 @@ export default function ContactFooter({ onNavigate }: ContactFooterProps) {
                   </li>
                   <li>
                     <a
+                      href={PROFILE.leetcode}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2 py-1.5 font-pixel text-[19px] leading-none text-ink transition-colors duration-150 ease-[steps(2)] hover:bg-ink hover:text-paper"
+                    >
+                      <span>leetcode</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
                       href={PROFILE.instagram}
                       target="_blank"
                       rel="noopener noreferrer"

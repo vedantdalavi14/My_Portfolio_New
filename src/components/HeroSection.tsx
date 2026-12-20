@@ -46,7 +46,7 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
           >
             <button
               type="button"
-              onClick={() => onNavigate("#work")}
+              onClick={() => onNavigate("#projects")}
               className="group px-frame px-corners-2 inline-block transition-transform duration-150 ease-[steps(2)] hover:-translate-y-1 active:translate-y-0 cursor-pointer"
             >
               <span className="px-corners-2 flex items-center gap-2 px-5 py-3 font-pixel text-[21px] leading-none tracking-wide bg-ink text-paper">

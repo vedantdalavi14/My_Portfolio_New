@@ -32,10 +32,12 @@ export default function Navbar({ onNavigate }: NavbarProps) {
   }, []);
 
   const navItems = [
-    { label: "credentials", href: "#credentials" },
-    { label: "builds", href: "#featured" },
-    { label: "work", href: "#work" },
+    { label: "home", href: "#top" },
     { label: "about", href: "#about" },
+    { label: "experience", href: "#experience" },
+    { label: "projects", href: "#projects" },
+    { label: "skills", href: "#skills" },
+    { label: "certs", href: "#certifications" },
   ];
 
   const handleNav = (href: string) => {
@@ -54,12 +56,12 @@ export default function Navbar({ onNavigate }: NavbarProps) {
           className="px-frame px-corners-2 mx-auto max-w-[1240px]"
           aria-label="main"
         >
-          <div className="px-corners-2 flex items-center justify-between gap-4 bg-paper py-2 pr-2 pl-4">
+          <div className="px-corners-2 flex items-center justify-between gap-3 bg-paper py-2 pr-2 pl-4">
             {/* 8x8 Pixel SVG Avatar + Brand */}
             <button
               type="button"
               onClick={() => handleNav("#top")}
-              className="flex items-center gap-2 font-pixel text-[26px] leading-none text-ink cursor-pointer"
+              className="flex items-center gap-2 font-pixel text-[26px] leading-none text-ink cursor-pointer shrink-0"
             >
               <svg
                 viewBox="0 0 8 8"
@@ -90,13 +92,13 @@ export default function Navbar({ onNavigate }: NavbarProps) {
             </button>
 
             {/* Desktop links */}
-            <ul className="hidden items-center gap-1 md:flex">
+            <ul className="hidden items-center gap-0.5 md:flex">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <button
                     type="button"
                     onClick={() => handleNav(item.href)}
-                    className="block px-3 py-2 font-pixel text-[22px] leading-none text-ink transition-colors duration-150 ease-[steps(2)] hover:bg-ink hover:text-paper cursor-pointer"
+                    className="block px-2.5 lg:px-3 py-2 font-pixel text-[20px] lg:text-[22px] leading-none text-ink transition-colors duration-150 ease-[steps(2)] hover:bg-ink hover:text-paper cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -104,8 +106,8 @@ export default function Navbar({ onNavigate }: NavbarProps) {
               ))}
             </ul>
 
-            {/* Desktop CTA */}
-            <div className="hidden md:block">
+            {/* Desktop Contact CTA */}
+            <div className="hidden md:block shrink-0">
               <button
                 type="button"
                 onClick={() => handleNav("#contact")}
@@ -149,14 +151,14 @@ export default function Navbar({ onNavigate }: NavbarProps) {
             : "pointer-events-none [clip-path:inset(0_0_100%_0)]"
         }`}
       >
-        <ul className="flex h-full flex-col justify-center gap-2 px-4">
+        <ul className="flex h-full flex-col justify-center gap-1.5 px-6">
           {navItems.map((item) => (
             <li key={item.href}>
               <button
                 type="button"
                 tabIndex={mobileOpen ? 0 : -1}
                 onClick={() => handleNav(item.href)}
-                className="block py-2 font-pixel text-[64px] leading-none text-ink active:text-grass cursor-pointer"
+                className="block py-1.5 font-pixel text-[48px] sm:text-[56px] leading-none text-ink active:text-grass cursor-pointer"
               >
                 {item.label}
               </button>
@@ -167,7 +169,7 @@ export default function Navbar({ onNavigate }: NavbarProps) {
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => handleNav("#contact")}
-              className="block py-2 font-pixel text-[64px] leading-none text-grass active:text-ink cursor-pointer"
+              className="block py-1.5 font-pixel text-[48px] sm:text-[56px] leading-none text-grass active:text-ink cursor-pointer"
             >
               say hi
             </button>

@@ -9,58 +9,122 @@ export interface CredentialCard {
   description: string;
 }
 
-export interface FeaturedProject {
-  id: string;
-  domain: string;
-  title: string;
-  tagline: string;
-  description: string;
-  image: string;
-  roleBadge: string;
-  statBadges: string[];
-  githubUrl: string;
-  liveUrl?: string;
-  stack: string[];
-}
+export type ProjectPreviewKind =
+  | "image"
+  | "chat-ui"
+  | "n8n-flow"
+  | "task-board";
 
-export interface SelectedProject {
+export interface ProjectItem {
   id: string;
   title: string;
   categoryYear: string;
   description: string;
-  image: string;
+  previewKind: ProjectPreviewKind;
+  image?: string;
   githubUrl: string;
-  liveUrl?: string;
+  demoUrl?: string;
+  demoLabel?: string;
   stack: string[];
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  items: string[];
+}
+
+export interface ExperienceCertificate {
+  id: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  issuedBy: string;
+  pdfUrl: string;
+  summary: string;
+}
+
+export interface ExperienceItem {
+  id: string;
+  role: string;
+  company: string;
+  legalEntity: string;
+  location: string;
+  period: string;
+  highlights: string[];
+  stack: string[];
+  certificates: ExperienceCertificate[];
 }
 
 export const PROFILE = {
   brandName: "vedant",
-  fullName: "Vedant Dhanaji Dalavi",
-  alias: "Vedya",
+  fullName: "Vedant Dalavi",
+  roleTitle: "Software & Full Stack Developer",
   heroHeading: "hey, i'm vedant.",
   heroSubheading:
-    "cs undergrad, belagavi. i build full-stack web apps and python / ai tools.",
+    "software & full-stack developer. i build scalable web apps, mobile apps and python/ai tools.",
   email: "vedantdalavi14@gmail.com",
   location: "belagavi, india",
   github: "https://github.com/vedantdalavi14",
   linkedin: "https://www.linkedin.com/in/vedant-dalavi-175419331/",
+  leetcode: "https://leetcode.com/u/vedantdalavi14/",
   instagram: "https://www.instagram.com/vedant_dalavi14/",
-  resumePdf: "/vedant_dalavi_resume.pdf",
-  resumePreview: "/images/vedant_dalavi_resume.jpg",
+  resumePdf: "/Vedant_Resume.pdf",
+  resumeFileName: "Vedant_Resume.pdf",
   avatar: "/images/pixel-avatar.jpg",
 };
 
-export const CREDENTIALS: CredentialCard[] = [
+export const EXPERIENCE: ExperienceItem[] = [
   {
-    id: "git-belagavi",
-    title: "Gogte Institute of Technology",
-    subtitle: "B.E. Computer Science & Eng.",
-    year: "2023 – 2027",
-    badge: "belagavi",
-    description:
-      "Pursuing Bachelor of Engineering in Computer Science and Engineering with focus on algorithms, databases, and full-stack software systems.",
+    id: "borngenius",
+    role: "App Developer & Full Stack Intern",
+    company: "BornGenius",
+    legalEntity: "Vidyadya Labs Private Limited (Shivalik Technologies)",
+    location: "Bengaluru, India",
+    period: "Feb 2026 – Dec 2026",
+    highlights: [
+      "Played a pivotal role in building the technology ecosystem from the ground up — conceptualising and developing the Learning Management System (LMS), core technology engine, website, and mobile application.",
+      "Built Android applications from scratch using React Native (Expo) and Flask, covering UI, feature development, APIs, authentication, and backend integration.",
+      "Developed full-stack solutions with React, Node.js, Express.js, MongoDB, PostgreSQL, Firebase, and Supabase, deployed on AWS with performance and scalability optimization.",
+    ],
+    stack: [
+      "react native (expo)",
+      "flask",
+      "react",
+      "node.js",
+      "express.js",
+      "postgresql",
+      "mongodb",
+      "firebase",
+      "supabase",
+      "aws",
+    ],
+    certificates: [
+      {
+        id: "internship-certificate",
+        title: "Certificate of Internship",
+        subtitle: "Born Genius · Vidyadya Labs Pvt. Ltd.",
+        date: "02 December 2026",
+        issuedBy: "Rajeev Tamhankar (Co-Founder, Born Genius)",
+        pdfUrl: "/Int%20Certificate%20-%20Vedant.pdf",
+        summary:
+          "Certifies successful completion of the internship at Born Genius, recognizing pivotal contributions to the LMS, core technology engine, website, and mobile app.",
+      },
+      {
+        id: "letter-of-recommendation",
+        title: "Letter of Recommendation",
+        subtitle: "Born Genius · Vidyadya Labs Pvt. Ltd.",
+        date: "2026",
+        issuedBy: "Rajeev Tamhankar (Co-Founder, Born Genius)",
+        pdfUrl: "/LOR%20-%20Vedant.pdf",
+        summary:
+          "Official LOR highlighting technical brilliance, design thinking, ownership, and systematic execution across Born Genius's web, mobile, and LMS ecosystem.",
+      },
+    ],
   },
+];
+
+export const CREDENTIALS: CredentialCard[] = [
   {
     id: "cs50x",
     title: "Harvard · CS50x",
@@ -71,7 +135,7 @@ export const CREDENTIALS: CredentialCard[] = [
       "https://cs50.harvard.edu/certificates/1cbdfec4-2e1d-4b79-a59c-0a5ef6c5aefd",
     image: "/images/CS50x.png",
     description:
-      "Completed Harvard/edX CS50x led by David J. Malan. Built strong foundations in C, Python, SQL, algorithms, data structures, and web development.",
+      "Built strong foundations in algorithms, data structures, C, Python, SQL, and web development through hands-on projects.",
   },
   {
     id: "cs50p",
@@ -83,107 +147,158 @@ export const CREDENTIALS: CredentialCard[] = [
       "https://cs50.harvard.edu/certificates/86301b9d-386c-4b96-9b27-ecaae05885fe",
     image: "/images/CS50P.png",
     description:
-      "Completed CS50's Introduction to Programming with Python covering OOP, unit testing, file I/O, regex, and a final capstone project.",
+      "Learned Python fundamentals, object-oriented programming, testing, regex, and problem-solving with a final project.",
   },
   {
     id: "cs50ai",
     title: "Harvard · CS50 AI",
-    subtitle: "AI with Python",
+    subtitle: "Artificial Intelligence with Python",
     year: "2025",
     badge: "harvard / edx",
     description:
-      "Explored foundational Artificial Intelligence concepts in Python including search, knowledge representation, optimization, and machine learning.",
+      "Studied core AI concepts in Python including search, optimization, knowledge representation, machine learning, and neural networks.",
   },
 ];
 
-export const FEATURED_PROJECTS: FeaturedProject[] = [
+export const PROJECTS: ProjectItem[] = [
   {
-    id: "snapshare",
-    domain: "file-share-w2g2.onrender.com",
-    title: "SnapShare Hybrid P2P",
-    tagline: "real-time p2p + temporary cloud file sharing",
+    id: "file-share",
+    title: "File_Share (SnapShare)",
+    categoryYear: "hybrid p2p + cloud · webrtc, socket.io, react, supabase",
     description:
-      "Three-mode file sharing platform featuring direct peer-to-peer WebRTC transfers, bidirectional sharing with live chat via Socket.IO, and 24-hour Supabase cloud storage.",
+      "Hybrid real-time file sharing platform supporting direct peer-to-peer WebRTC transfers, live chat via Socket.IO, and temporary 24-hour Supabase cloud storage.",
+    previewKind: "image",
     image: "/images/ope_ope_no_mi1.png",
-    roleBadge: "full-stack app",
-    statBadges: ["webrtc + socket.io", "supabase storage", "react + ts"],
-    githubUrl: "https://github.com/vedantdalavi14/File_Share",
-    liveUrl: "https://file-share-w2g2.onrender.com",
-    stack: ["TypeScript", "React", "Vite", "TailwindCSS", "Node.js", "WebRTC", "Socket.IO", "Supabase"],
+    githubUrl: "https://github.com/vedantdalavi14/File-Share",
+    demoUrl: "https://file-share-w2g2.onrender.com/",
+    demoLabel: "live demo",
+    stack: [
+      "WebRTC",
+      "Socket.IO",
+      "React",
+      "TypeScript",
+      "Supabase",
+      "Node.js",
+      "Express",
+    ],
   },
   {
-    id: "csv-cleaner",
-    domain: "github.com/vedantdalavi14/CSV",
-    title: "Smart CSV Cleaner",
-    tagline: "cli & web data cleaning with natural language",
+    id: "chat-app",
+    title: "Real-Time Chat App",
+    categoryYear: "messaging · node.js, socket.io, react native + expo",
     description:
-      "Clean messy CSV datasets via traditional CLI flags or natural-language prompts. Combines deterministic Pandas transforms with OpenAI-powered column & cleaning logic.",
-    image: "/images/csv.png",
-    roleBadge: "python + ai tool",
-    statBadges: ["cli + web ui", "pandas + argparse", "nlp + openai"],
-    githubUrl: "https://github.com/vedantdalavi14/CSV",
-    stack: ["Python", "Pandas", "argparse", "NLP", "OpenAI"],
+      "Cross-platform real-time messaging app built with React Native (Expo) and a Node.js + Express + Socket.IO backend for instant socket-based conversations.",
+    previewKind: "chat-ui",
+    githubUrl: "https://github.com/vedantdalavi14/chat-app",
+    demoUrl: "https://www.youtube.com/watch?v=LJjvXaUAH5U",
+    demoLabel: "watch demo",
+    stack: ["React Native", "Expo", "Node.js", "Express", "Socket.IO"],
   },
-];
-
-export const SELECTED_PROJECTS: SelectedProject[] = [
   {
     id: "resume-analyzer",
     title: "AI Resume Analyzer",
-    categoryYear: "nlp & ats scoring · python, spacy, streamlit · 2025",
+    categoryYear: "nlp & matching · python, flask, spacy, regex",
     description:
-      "Extracts text from PDF/DOCX resumes, identifies skills via spaCy NLP, estimates experience, and scores job-description match with actionable feedback.",
+      "Extracts text from resumes, identifies technical skills using spaCy NLP and regex pipelines, estimates experience, and evaluates role alignment.",
+    previewKind: "image",
     image: "/images/resume.png",
     githubUrl: "https://github.com/vedantdalavi14/Resume",
-    stack: ["Python", "Streamlit", "spaCy", "PyPDF2", "scikit-learn", "OpenAI API"],
+    stack: ["Python", "Flask", "spaCy", "Regex", "NLP"],
   },
   {
-    id: "event-api",
-    title: "Event Management API",
-    categoryYear: "restful backend · node.js, express, postgresql · 2025",
+    id: "whatsapp-drive",
+    title: "WhatsApp–Drive Assistant",
+    categoryYear: "ai automation · n8n workflow, gpt, google drive apis",
     description:
-      "RESTful API for creating events, managing attendee registrations, querying upcoming schedules, and serving real-time event statistics.",
-    image: "/images/api.png",
-    githubUrl: "https://github.com/vedantdalavi14/Event_Mannagement_API",
-    stack: ["Node.js", "Express", "PostgreSQL", "Sequelize"],
+      "Automated WhatsApp assistant powered by n8n workflows, GPT, and Google Drive APIs to search, summarize, and manage Drive files directly from chat.",
+    previewKind: "n8n-flow",
+    githubUrl: "https://github.com/vedantdalavi14/n8n-whatsapp-google-drive",
+    demoUrl: "https://youtu.be/4kzTz2SnuIo?si=jw-ShBPl9NLjtabQ",
+    demoLabel: "watch demo",
+    stack: ["n8n", "GPT", "Google Drive API", "WhatsApp API", "Webhooks"],
   },
   {
-    id: "git-tutor",
-    title: "GIT-TUTOR Platform",
-    categoryYear: "learning frontend · html, css, js, swiper.js · 2024",
+    id: "csv-cleaner",
+    title: "Smart CSV Cleaner",
+    categoryYear: "cli automation · python, argparse, pandas",
     description:
-      "My first responsive online learning platform featuring interactive course browsing across Blockchain, Design, and Finance with Formspree contact integration.",
-    image: "/images/logo.png",
-    githubUrl: "https://github.com/vedantdalavi14/Web-Project",
-    stack: ["HTML", "CSS", "JavaScript", "Swiper.js", "Formspree"],
+      "Python CLI data-cleaning utility built with argparse and Pandas to automate deduplication, missing-value handling, and schema standardization on messy CSVs.",
+    previewKind: "image",
+    image: "/images/csv.png",
+    githubUrl: "https://github.com/vedantdalavi14/CSV",
+    stack: ["Python", "argparse", "Pandas", "CLI"],
+  },
+  {
+    id: "task-manager",
+    title: "VexoCore Task Manager",
+    categoryYear: "cross-platform · react native + expo, react, mongodb",
+    description:
+      "Real-time cross-platform task management app syncing mobile (React Native + Expo) and desktop/web (React, Node.js, MongoDB) workspaces seamlessly.",
+    previewKind: "task-board",
+    githubUrl: "https://github.com/vedantdalavi14/vexocore-task-manager",
+    demoUrl: "https://youtu.be/idIsiJ_bBQI",
+    demoLabel: "watch demo",
+    stack: ["React Native", "Expo", "React", "Node.js", "MongoDB"],
+  },
+];
+
+export const SKILL_GROUPS: SkillGroup[] = [
+  {
+    id: "languages",
+    title: "languages",
+    items: ["python", "c", "javascript", "typescript", "sql", "html", "css"],
+  },
+  {
+    id: "python-ai",
+    title: "python & automation",
+    items: [
+      "flask",
+      "django",
+      "argparse",
+      "pandas",
+      "numpy",
+      "spacy",
+      "scikit-learn",
+      "selenium",
+      "playwright",
+    ],
+  },
+  {
+    id: "web-app",
+    title: "web & mobile apps",
+    items: [
+      "react",
+      "next.js",
+      "react native (expo)",
+      "tailwindcss",
+      "node.js",
+      "express.js",
+      "rest apis",
+    ],
+  },
+  {
+    id: "databases",
+    title: "databases & cloud",
+    items: [
+      "postgresql",
+      "mongodb",
+      "supabase realtime",
+      "firebase",
+      "aws",
+      "vercel",
+      "render",
+      "netlify",
+    ],
+  },
+  {
+    id: "devops-tools",
+    title: "devops & tools",
+    items: ["docker", "github actions", "git", "github", "figma", "notion", "discord"],
   },
 ];
 
 export const RIGHT_NOW = [
-  "pursuing b.e. in cse at git belagavi (2023–2027)",
-  "completed harvard cs50x, cs50p & cs50 ai",
-  "building full-stack web apps & python/nlp tools",
-];
-
-export const WHAT_I_USE = [
-  "python",
-  "typescript",
-  "javascript",
-  "c",
-  "sql",
-  "react",
-  "next.js",
-  "node.js",
-  "express.js",
-  "flask",
-  "django",
-  "tailwindcss",
-  "postgresql",
-  "mongodb",
-  "supabase",
-  "webrtc",
-  "docker",
-  "git",
-  "linux",
-  "figma",
+  "completed app developer & full stack internship at borngenius",
+  "shipping full-stack web apps, android apps & python automation",
+  "open to software engineering & full-stack roles",
 ];
