@@ -18,7 +18,7 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
       {/* Daytime Pixel-Art Alpine Valley Backdrop */}
       <img
         data-bg="true"
-        src="/images/valley-day.jpg"
+        src="/images/valley-day.jpg?v=2"
         alt=""
         draggable={false}
         className="pixelated absolute inset-0 h-full w-full object-cover object-[50%_100%]"

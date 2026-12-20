@@ -48,23 +48,9 @@ export default function PortfolioClient() {
         delay: 0.12,
       });
 
-      // Hero background parallax & copy fade on scroll (matching reference HTML)
+      // Hero copy fade on scroll (background stays static)
       const heroSection = document.getElementById("top");
-      const heroBg = heroSection?.querySelector("[data-bg]");
       const heroCopy = heroSection?.querySelector("[data-copy]");
-
-      if (heroSection && heroBg) {
-        gsap.to(heroBg, {
-          yPercent: 16,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroSection,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
 
       if (heroSection && heroCopy) {
         gsap.to(heroCopy, {
