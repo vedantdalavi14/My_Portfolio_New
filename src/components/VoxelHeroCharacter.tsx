@@ -367,12 +367,7 @@ export default function VoxelHeroCharacter() {
         const dir = tempVec.copy(targetPos).sub(character.position).normalize();
         character.position.addScaledVector(dir, Math.min(2.3 * dt, dist));
 
-        // Keep character facing sideways/forward (never 180 deg backward) so face always tracks cursor
-        const targetAngle = THREE.MathUtils.clamp(
-          Math.atan2(dir.x, Math.abs(dir.z) * 0.4 + 0.32),
-          -1.25,
-          1.25
-        );
+        const targetAngle = Math.atan2(dir.x, dir.z);
         let diff = targetAngle - character.rotation.y;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -425,11 +420,17 @@ export default function VoxelHeroCharacter() {
         bodyRoot.position.y = Math.sin(t * 2.4) * 0.025;
       }
 
+      // Subtle depth scaling: slightly smaller as he walks back (-Z), slightly larger forward (+Z)
+      const baseScale = 0.94;
+      const depthScale = baseScale * (1 + character.position.z * 0.12);
+      character.scale.setScalar(depthScale);
+      const scaleRatio = depthScale / baseScale;
+
       // Compute head's live viewport position so his head follows the cursor from anywhere on screen
       const rect = renderer.domElement.getBoundingClientRect();
       const headWorld = new THREE.Vector3(
         character.position.x,
-        1.64 + bodyRoot.position.y * 0.94,
+        (1.64 + bodyRoot.position.y) * scaleRatio,
         character.position.z
       );
       headWorld.project(camera);
@@ -439,18 +440,27 @@ export default function VoxelHeroCharacter() {
       };
 
       if (mouseClient.active) {
-        const dx = (mouseClient.x - headScreenPos.x) / Math.max(220, window.innerWidth * 0.38);
-        const dy = (mouseClient.y - headScreenPos.y) / Math.max(160, window.innerHeight * 0.38);
-        const desiredWorldYaw = THREE.MathUtils.clamp(dx * 0.85, -0.85, 0.85);
-        const desiredLocalYaw = THREE.MathUtils.clamp(
-          desiredWorldYaw - character.rotation.y,
-          -1.35,
-          1.35
-        );
-        const desiredPitch = THREE.MathUtils.clamp(dy * 0.45, -0.4, 0.35);
+        let bodyYaw = character.rotation.y;
+        while (bodyYaw > Math.PI) bodyYaw -= Math.PI * 2;
+        while (bodyYaw < -Math.PI) bodyYaw += Math.PI * 2;
 
-        headGroup.rotation.y += (desiredLocalYaw - headGroup.rotation.y) * 0.18;
-        headGroup.rotation.x += (desiredPitch - headGroup.rotation.x) * 0.18;
+        if (Math.abs(bodyYaw) > 1.75) {
+          // Walking away into -Z: keep head aligned naturally rather than twisting 180 deg
+          headGroup.rotation.y += (0 - headGroup.rotation.y) * 0.14;
+          headGroup.rotation.x += (0 - headGroup.rotation.x) * 0.14;
+        } else {
+          const dx = (mouseClient.x - headScreenPos.x) / Math.max(220, window.innerWidth * 0.38);
+          const dy = (mouseClient.y - headScreenPos.y) / Math.max(160, window.innerHeight * 0.38);
+          const desiredWorldYaw = THREE.MathUtils.clamp(dx * 0.85, -0.85, 0.85);
+          let localYaw = desiredWorldYaw - bodyYaw;
+          while (localYaw > Math.PI) localYaw -= Math.PI * 2;
+          while (localYaw < -Math.PI) localYaw += Math.PI * 2;
+          const desiredLocalYaw = THREE.MathUtils.clamp(localYaw, -1.25, 1.25);
+          const desiredPitch = THREE.MathUtils.clamp(dy * 0.45, -0.4, 0.35);
+
+          headGroup.rotation.y += (desiredLocalYaw - headGroup.rotation.y) * 0.18;
+          headGroup.rotation.x += (desiredPitch - headGroup.rotation.x) * 0.18;
+        }
       }
 
       renderer.render(scene, camera);
@@ -459,7 +469,7 @@ export default function VoxelHeroCharacter() {
       const ch = container.clientHeight || displayH;
       const headTopWorld = new THREE.Vector3(
         character.position.x,
-        2.0 + bodyRoot.position.y * 0.94,
+        (2.0 + bodyRoot.position.y) * scaleRatio,
         character.position.z
       );
       headTopWorld.project(camera);
