@@ -12,7 +12,7 @@ export default function AboutSection() {
     <section id="about" className="py-20 md:py-28">
       <div className="mx-auto w-full max-w-[1240px] px-4 md:px-8">
         <div className="grid gap-12 md:grid-cols-12 md:gap-10 lg:gap-16">
-          {/* Left Bio (7 columns) — based on Vedant_Resume.pdf */}
+          {/* Left Bio (7 columns) - based on Vedant_Resume.pdf */}
           <div className="md:col-span-7">
             <h2
               data-reveal="true"

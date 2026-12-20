@@ -268,6 +268,7 @@ export default function VoxelHeroCharacter() {
     bodyRoot.add(leftArmPivot, rightArmPivot);
 
     const headGroup = new THREE.Group();
+    headGroup.rotation.order = "YXZ";
     headGroup.position.set(0, 1.3, 0);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.82, 0.82), [
       createTexturedMat(headSideTex),
@@ -327,6 +328,9 @@ export default function VoxelHeroCharacter() {
     window.addEventListener("pointermove", handleWindowPointerMove, {
       passive: true,
     });
+    window.addEventListener("pointerdown", handleWindowPointerMove, {
+      passive: true,
+    });
     renderer.domElement.addEventListener("click", handleClick);
 
     const handleResize = () => {
@@ -363,7 +367,12 @@ export default function VoxelHeroCharacter() {
         const dir = tempVec.copy(targetPos).sub(character.position).normalize();
         character.position.addScaledVector(dir, Math.min(2.3 * dt, dist));
 
-        const targetAngle = Math.atan2(dir.x, dir.z);
+        // Keep character facing sideways/forward (never 180 deg backward) so face always tracks cursor
+        const targetAngle = THREE.MathUtils.clamp(
+          Math.atan2(dir.x, Math.abs(dir.z) * 0.4 + 0.32),
+          -1.25,
+          1.25
+        );
         let diff = targetAngle - character.rotation.y;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -430,18 +439,18 @@ export default function VoxelHeroCharacter() {
       };
 
       if (mouseClient.active) {
-        const dx = (mouseClient.x - headScreenPos.x) / Math.max(240, window.innerWidth * 0.42);
-        const dy = (mouseClient.y - headScreenPos.y) / Math.max(180, window.innerHeight * 0.42);
-        const desiredWorldYaw = THREE.MathUtils.clamp(dx * 0.72, -0.72, 0.72);
+        const dx = (mouseClient.x - headScreenPos.x) / Math.max(220, window.innerWidth * 0.38);
+        const dy = (mouseClient.y - headScreenPos.y) / Math.max(160, window.innerHeight * 0.38);
+        const desiredWorldYaw = THREE.MathUtils.clamp(dx * 0.85, -0.85, 0.85);
         const desiredLocalYaw = THREE.MathUtils.clamp(
-          desiredWorldYaw - character.rotation.y * 0.45,
-          -0.72,
-          0.72
+          desiredWorldYaw - character.rotation.y,
+          -1.35,
+          1.35
         );
-        const desiredPitch = THREE.MathUtils.clamp(dy * 0.42, -0.38, 0.35);
+        const desiredPitch = THREE.MathUtils.clamp(dy * 0.45, -0.4, 0.35);
 
-        headGroup.rotation.y += (desiredLocalYaw - headGroup.rotation.y) * 0.14;
-        headGroup.rotation.x += (desiredPitch - headGroup.rotation.x) * 0.14;
+        headGroup.rotation.y += (desiredLocalYaw - headGroup.rotation.y) * 0.18;
+        headGroup.rotation.x += (desiredPitch - headGroup.rotation.x) * 0.18;
       }
 
       renderer.render(scene, camera);
@@ -472,6 +481,7 @@ export default function VoxelHeroCharacter() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handleWindowPointerMove);
+      window.removeEventListener("pointerdown", handleWindowPointerMove);
       renderer.domElement.removeEventListener("click", handleClick);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

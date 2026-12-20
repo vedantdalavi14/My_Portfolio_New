@@ -81,9 +81,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     company: "BornGenius",
     legalEntity: "Vidyadya Labs Private Limited (Shivalik Technologies)",
     location: "Bengaluru, India",
-    period: "Feb 2026 – Dec 2026",
+    period: "Feb 2026 - Dec 2026",
     highlights: [
-      "Played a pivotal role in building the technology ecosystem from the ground up — conceptualising and developing the Learning Management System (LMS), core technology engine, website, and mobile application.",
+      "Played a pivotal role in building the technology ecosystem from the ground up, conceptualising and developing the Learning Management System (LMS), core technology engine, website, and mobile application.",
       "Built Android applications from scratch using React Native (Expo) and Flask, covering UI, feature development, APIs, authentication, and backend integration.",
       "Developed full-stack solutions with React, Node.js, Express.js, MongoDB, PostgreSQL, Firebase, and Supabase, deployed on AWS with performance and scalability optimization.",
     ],
@@ -169,7 +169,7 @@ export const PROJECTS: ProjectItem[] = [
       "Hybrid real-time file sharing platform supporting direct peer-to-peer WebRTC transfers, live chat via Socket.IO, and temporary 24-hour Supabase cloud storage.",
     previewKind: "image",
     image: "/images/ope_ope_no_mi1.png",
-    githubUrl: "https://github.com/vedantdalavi14/File-Share",
+    githubUrl: "https://github.com/vedantdalavi14/File_Share",
     demoUrl: "https://file-share-w2g2.onrender.com/",
     demoLabel: "live demo",
     stack: [
@@ -207,7 +207,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "whatsapp-drive",
-    title: "WhatsApp–Drive Assistant",
+    title: "WhatsApp-Drive Assistant",
     categoryYear: "ai automation · n8n workflow, gpt, google drive apis",
     description:
       "Automated WhatsApp assistant powered by n8n workflows, GPT, and Google Drive APIs to search, summarize, and manage Drive files directly from chat.",

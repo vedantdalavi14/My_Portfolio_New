@@ -57,37 +57,18 @@ export default function Navbar({ onNavigate }: NavbarProps) {
           aria-label="main"
         >
           <div className="px-corners-2 flex items-center justify-between gap-3 bg-paper py-2 pr-2 pl-4">
-            {/* 8x8 Pixel SVG Avatar + Brand */}
+            {/* 16x16 Pixel Theme Logo + Brand */}
             <button
               type="button"
               onClick={() => handleNav("#top")}
-              className="flex items-center gap-2 font-pixel text-[26px] leading-none text-ink cursor-pointer shrink-0"
+              className="flex items-center gap-2.5 font-pixel text-[26px] leading-none text-ink cursor-pointer shrink-0"
             >
-              <svg
-                viewBox="0 0 8 8"
-                className="size-6 shrink-0"
-                shapeRendering="crispEdges"
+              <img
+                src="/favicon.svg"
+                alt=""
                 aria-hidden="true"
-              >
-                <rect x="2" y="0" width="4" height="1" fill="#2b1e16" />
-                <rect x="1" y="1" width="6" height="1" fill="#2b1e16" />
-                <rect x="0" y="2" width="8" height="1" fill="#2b1e16" />
-                <rect x="0" y="3" width="1" height="1" fill="#2b1e16" />
-                <rect x="1" y="3" width="2" height="1" fill="#d9a57e" />
-                <rect x="3" y="3" width="1" height="1" fill="#2b1e16" />
-                <rect x="4" y="3" width="2" height="1" fill="#d9a57e" />
-                <rect x="6" y="3" width="1" height="1" fill="#2b1e16" />
-                <rect x="0" y="4" width="1" height="1" fill="#d9a57e" />
-                <rect x="1" y="4" width="1" height="1" fill="#1e1714" />
-                <rect x="2" y="4" width="3" height="1" fill="#d9a57e" />
-                <rect x="5" y="4" width="1" height="1" fill="#1e1714" />
-                <rect x="6" y="4" width="2" height="1" fill="#d9a57e" />
-                <rect x="0" y="5" width="8" height="1" fill="#d9a57e" />
-                <rect x="1" y="6" width="2" height="1" fill="#d9a57e" />
-                <rect x="3" y="6" width="2" height="1" fill="#b47364" />
-                <rect x="5" y="6" width="2" height="1" fill="#d9a57e" />
-                <rect x="2" y="7" width="4" height="1" fill="#d9a57e" />
-              </svg>
+                className="size-7 shrink-0 pixelated"
+              />
               <span>{PROFILE.brandName}</span>
             </button>
 

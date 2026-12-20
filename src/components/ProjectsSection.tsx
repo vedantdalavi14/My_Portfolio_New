@@ -147,7 +147,7 @@ export default function ProjectsSection() {
             className="max-w-[46ch] text-[17px] leading-[1.6] text-ink-soft md:text-[18px]"
           >
             full-stack apps, real-time messaging &amp; p2p tools, n8n ai
-            workflows, and python automation — click any laptop for code &amp;
+            workflows, and python automation. click any laptop for code &amp;
             demos.
           </p>
         </div>

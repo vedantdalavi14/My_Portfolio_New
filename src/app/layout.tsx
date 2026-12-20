@@ -24,11 +24,12 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "vedant dalavi · python & full stack developer",
+  title: "vedant dalavi · software & full stack developer",
   description:
-    "Portfolio of Vedant Dhanaji Dalavi (Vedya) — Python & Full Stack Developer, B.E. CSE student at Gogte Institute of Technology, Belagavi. Building web apps, real-time P2P systems, and AI/NLP tools.",
+    "Portfolio of Vedant Dalavi, Software & Full Stack Developer building scalable web apps, React Native mobile apps, and Python/AI tools.",
   icons: {
-    icon: "/images/favicon.jpg",
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
   },
 };
 
