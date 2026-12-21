@@ -64,11 +64,11 @@ export default function VoxelHeroCharacter() {
       orthoHalfW,
       orthoHalfH,
       -orthoHalfH,
-      0.1,
-      100
+      1,
+      30
     );
-    camera.position.set(0, 2.15, 8.6);
-    camera.lookAt(0, 0.93, 0);
+    camera.position.set(0, 1.85, 8.6);
+    camera.lookAt(0, 0.92, 0);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
     renderer.setPixelRatio(1);
@@ -105,16 +105,16 @@ export default function VoxelHeroCharacter() {
     ) => {
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
-          ctx.fillStyle =
-            palette[(x * 7 + y * 13 + ((x ^ y) * 3)) % palette.length];
+          const hash = (((x + 11) * 374761393) ^ ((y + 17) * 668265263)) >>> 0;
+          ctx.fillStyle = palette[hash % palette.length];
           ctx.fillRect(x, y, 1, 1);
         }
       }
     };
 
-    const hairColors = ["#4b321d", "#5b3d24", "#3d2715", "#66452a"];
-    const hairTex = makePixelTexture(16, 16, (ctx) => {
-      fillNoise(ctx, 16, 16, hairColors);
+    const hairColors = ["#4e341f", "#593c24", "#432c19"];
+    const hairTex = makePixelTexture(8, 8, (ctx) => {
+      fillNoise(ctx, 8, 8, hairColors);
     });
 
     const faceFrontTex = makePixelTexture(16, 16, (ctx) => {
@@ -196,24 +196,35 @@ export default function VoxelHeroCharacter() {
       fillNoise(ctx, 8, 8, ["#b88561", "#c69974"]);
     });
 
+    const sweaterPalette = ["#262c38", "#2c3342", "#202530"];
     const sweaterFrontTex = makePixelTexture(16, 16, (ctx) => {
-      fillNoise(ctx, 16, 16, ["#16181e", "#1b1e25", "#121419"]);
-      ctx.fillStyle = "#252932";
+      fillNoise(ctx, 16, 16, sweaterPalette);
+      // Soft slate pocket seam & ribbed waist hem
+      ctx.fillStyle = "#394254";
       ctx.fillRect(3, 10, 10, 1);
-      ctx.fillStyle = "#ebe9e4";
+      ctx.fillRect(0, 13, 16, 2);
+      // Warm cream undershirt peek at bottom & V-neck collar
+      ctx.fillStyle = "#f4efe6";
+      ctx.fillRect(0, 15, 16, 1);
       ctx.fillRect(5, 0, 6, 2);
-      ctx.fillStyle = "#d0d4da";
+      ctx.fillStyle = "#d9d3c7";
       ctx.fillRect(6, 2, 4, 1);
-      ctx.fillStyle = "#16181e";
+      ctx.fillStyle = "#262c38";
       ctx.fillRect(7, 0, 2, 1);
     });
 
     const sweaterPlainTex = makePixelTexture(16, 16, (ctx) => {
-      fillNoise(ctx, 16, 16, ["#16181e", "#1b1e25", "#121419"]);
+      fillNoise(ctx, 16, 16, sweaterPalette);
+      ctx.fillStyle = "#394254";
+      ctx.fillRect(0, 13, 16, 2);
+      ctx.fillStyle = "#f4efe6";
+      ctx.fillRect(0, 15, 16, 1);
     });
 
     const sleeveTex = makePixelTexture(8, 12, (ctx) => {
-      fillNoise(ctx, 8, 12, ["#16181e", "#1b1e25", "#121419"]);
+      fillNoise(ctx, 8, 12, sweaterPalette);
+      ctx.fillStyle = "#394254";
+      ctx.fillRect(0, 8, 8, 1);
       for (let y = 9; y < 12; y++) {
         for (let x = 0; x < 8; x++) {
           ctx.fillStyle = (x + y) % 2 === 0 ? "#cba07c" : "#c1946f";
@@ -223,13 +234,10 @@ export default function VoxelHeroCharacter() {
     });
 
     const legTex = makePixelTexture(8, 12, (ctx) => {
-      fillNoise(ctx, 8, 12, ["#1c2436", "#222c40", "#181f2e"]);
-      for (let y = 10; y < 12; y++) {
-        for (let x = 0; x < 8; x++) {
-          ctx.fillStyle = y === 10 ? "#c3c7cf" : "#969ca8";
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
+      fillNoise(ctx, 8, 12, ["#4b6fa0", "#557db3", "#41618d"]);
+      // Clean cuffed denim hem
+      ctx.fillStyle = "#638cc4";
+      ctx.fillRect(0, 11, 8, 1);
     });
 
     const character = new THREE.Group();
@@ -237,13 +245,14 @@ export default function VoxelHeroCharacter() {
     character.position.set(0, 0, 0.25);
     scene.add(character);
 
+    const shadowMat = new THREE.MeshBasicMaterial({
+      color: 0x3b5c0c,
+      transparent: true,
+      opacity: 0.45,
+    });
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.64, 12),
-      new THREE.MeshBasicMaterial({
-        color: 0x3b5c0c,
-        transparent: true,
-        opacity: 0.45,
-      })
+      shadowMat
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.y = 0.01;
@@ -255,11 +264,13 @@ export default function VoxelHeroCharacter() {
     const legMat = createTexturedMat(legTex);
     const armMat = createTexturedMat(sleeveTex);
     const hairMat = createTexturedMat(hairTex);
+    const hairBlockMat = new THREE.MeshLambertMaterial({ color: 0x4f3520 });
+    const hairTipMat = new THREE.MeshLambertMaterial({ color: 0x5c3e26 });
 
     const shoeTex = makePixelTexture(8, 6, (ctx) => {
       for (let y = 0; y < 6; y++) {
         for (let x = 0; x < 8; x++) {
-          ctx.fillStyle = y < 3 ? "#d4d7de" : "#888f9c";
+          ctx.fillStyle = y < 3 ? "#f4efe6" : y === 3 ? "#dfd8ca" : "#8c7258";
           ctx.fillRect(x, y, 1, 1);
         }
       }
@@ -268,22 +279,22 @@ export default function VoxelHeroCharacter() {
 
     const leftLegPivot = new THREE.Group();
     leftLegPivot.position.set(-0.16, 0.62, 0);
-    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.3), legMat);
-    leftLeg.position.y = -0.31;
-    const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.11, 0.36), shoeMat);
-    leftShoe.position.set(0, -0.565, 0.03);
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), legMat);
+    leftLeg.position.y = -0.25;
+    const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.12, 0.36), shoeMat);
+    leftShoe.position.set(0, -0.56, 0.03);
     leftLegPivot.add(leftLeg, leftShoe);
 
     const rightLegPivot = new THREE.Group();
     rightLegPivot.position.set(0.16, 0.62, 0);
-    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.3), legMat);
-    rightLeg.position.y = -0.31;
-    const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.11, 0.36), shoeMat);
-    rightShoe.position.set(0, -0.565, 0.03);
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), legMat);
+    rightLeg.position.y = -0.25;
+    const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.12, 0.36), shoeMat);
+    rightShoe.position.set(0, -0.56, 0.03);
     rightLegPivot.add(rightLeg, rightShoe);
     bodyRoot.add(leftLegPivot, rightLegPivot);
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.68, 0.34), [
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.34), [
       createTexturedMat(sweaterPlainTex),
       createTexturedMat(sweaterPlainTex),
       createTexturedMat(sweaterPlainTex),
@@ -291,14 +302,14 @@ export default function VoxelHeroCharacter() {
       createTexturedMat(sweaterFrontTex),
       createTexturedMat(sweaterPlainTex),
     ]);
-    torso.position.y = 0.96;
+    torso.position.y = 0.95;
     bodyRoot.add(torso);
 
     const collar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.06, 0.35),
-      new THREE.MeshLambertMaterial({ color: 0xe3e1dc })
+      new THREE.BoxGeometry(0.5, 0.05, 0.32),
+      new THREE.MeshLambertMaterial({ color: 0xf4efe6 })
     );
-    collar.position.set(0, 1.31, 0);
+    collar.position.set(0, 1.305, 0);
     bodyRoot.add(collar);
 
     const leftArmPivot = new THREE.Group();
@@ -316,7 +327,7 @@ export default function VoxelHeroCharacter() {
 
     const headGroup = new THREE.Group();
     headGroup.rotation.order = "YXZ";
-    headGroup.position.set(0, 1.3, 0);
+    headGroup.position.set(0, 1.33, 0);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.82, 0.82), [
       createTexturedMat(headRightTex),
       createTexturedMat(headLeftTex),
@@ -328,53 +339,55 @@ export default function VoxelHeroCharacter() {
     head.position.y = 0.41;
     headGroup.add(head);
 
-    // 3D voxel hair blocks extending outside the square head (cap, tufts, bangs, back & sides)
+    // Non-overlapping 3D voxel hair blocks outside the head cube (zero Z-fighting or moiré)
     const addHairBlock = (
       w: number,
       h: number,
       d: number,
       x: number,
       y: number,
-      z: number
+      z: number,
+      mat: THREE.Material = hairBlockMat
     ) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hairMat);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       mesh.position.set(x, y, z);
       headGroup.add(mesh);
     };
 
-    // Overhanging top hair cap & stepped crown
-    addHairBlock(0.98, 0.19, 0.9, 0, 0.79, -0.01);
-    addHairBlock(0.84, 0.08, 0.76, 0, 0.91, -0.01);
+    // Top hair cap sitting cleanly on y=0.82..0.94 and stepped crown y=0.94..1.00
+    addHairBlock(0.98, 0.12, 0.9, 0, 0.88, -0.01);
+    addHairBlock(0.76, 0.06, 0.68, 0, 0.97, -0.02, hairTipMat);
 
-    // Top tufts / cowlick sticking above the crown
-    addHairBlock(0.15, 0.11, 0.15, -0.18, 0.97, 0.14);
-    addHairBlock(0.19, 0.08, 0.17, 0.17, 0.95, 0.22);
-    addHairBlock(0.24, 0.07, 0.17, -0.04, 0.94, -0.22);
-    addHairBlock(0.14, 0.07, 0.18, -0.32, 0.92, -0.04);
-    addHairBlock(0.14, 0.07, 0.18, 0.3, 0.92, 0.06);
+    // Top cowlick tufts above crown (y=1.00..1.06)
+    addHairBlock(0.16, 0.07, 0.16, -0.18, 1.035, 0.12, hairTipMat);
+    addHairBlock(0.18, 0.06, 0.16, 0.16, 1.03, 0.18, hairTipMat);
+    addHairBlock(0.22, 0.05, 0.16, -0.02, 1.025, -0.18);
 
-    // Protruding front bangs
-    addHairBlock(0.28, 0.17, 0.09, -0.32, 0.65, 0.43);
-    addHairBlock(0.14, 0.15, 0.09, -0.09, 0.62, 0.44);
-    addHairBlock(0.18, 0.12, 0.09, 0.11, 0.67, 0.44);
-    addHairBlock(0.24, 0.17, 0.09, 0.35, 0.65, 0.43);
-    addHairBlock(0.22, 0.1, 0.08, 0.2, 0.74, 0.45);
-    addHairBlock(0.2, 0.1, 0.08, -0.22, 0.75, 0.45);
+    // Non-overlapping front bangs flush at z=0.41..0.47, below y=0.82
+    addHairBlock(0.22, 0.18, 0.06, -0.35, 0.73, 0.44);
+    addHairBlock(0.18, 0.14, 0.06, -0.15, 0.75, 0.44, hairTipMat);
+    addHairBlock(0.2, 0.11, 0.06, 0.04, 0.765, 0.44);
+    addHairBlock(0.32, 0.16, 0.06, 0.3, 0.74, 0.44, hairTipMat);
 
-    // Back & side hair volume
-    addHairBlock(0.98, 0.44, 0.1, 0, 0.54, -0.44);
-    addHairBlock(0.9, 0.24, 0.09, 0, 0.24, -0.43);
-    addHairBlock(0.07, 0.22, 0.86, 0.48, 0.65, -0.02);
-    addHairBlock(0.07, 0.22, 0.86, -0.48, 0.65, -0.02);
-    addHairBlock(0.07, 0.34, 0.32, 0.48, 0.39, -0.28);
-    addHairBlock(0.07, 0.34, 0.32, -0.48, 0.39, -0.28);
-    addHairBlock(0.05, 0.1, 0.11, 0.47, 0.48, 0.1);
-    addHairBlock(0.05, 0.1, 0.11, -0.47, 0.48, 0.1);
+    // Back hair behind head (z=-0.47..-0.41)
+    addHairBlock(0.96, 0.52, 0.06, 0, 0.56, -0.44);
+    addHairBlock(0.84, 0.14, 0.06, 0, 0.23, -0.44);
+
+    // Side hair outside head (x=±0.46..±0.52)
+    addHairBlock(0.06, 0.24, 0.82, 0.49, 0.7, 0);
+    addHairBlock(0.06, 0.24, 0.82, -0.49, 0.7, 0);
+    addHairBlock(0.06, 0.34, 0.28, 0.49, 0.41, -0.27);
+    addHairBlock(0.06, 0.34, 0.28, -0.49, 0.41, -0.27);
+    addHairBlock(0.05, 0.11, 0.1, 0.485, 0.525, 0.07);
+    addHairBlock(0.05, 0.11, 0.1, -0.485, 0.525, 0.07);
 
     bodyRoot.add(headGroup);
 
+    const JUMP_DURATION = 0.46;
     const targetPos = new THREE.Vector3(character.position.x, 0, character.position.z);
     let isWalking = false;
+    let resumeWalkAfterWave = false;
+    let jumpTimer = 0;
     let waveTimer = 2.4;
     let idleWanderTimer = 2.8;
     let wanderDir = 1;
@@ -399,7 +412,12 @@ export default function VoxelHeroCharacter() {
       const hits = raycaster.intersectObjects(bodyRoot.children, true);
       if (hits.length > 0) {
         setLineIndex((prev) => (prev + 1) % LINES.length);
-        waveTimer = 2.2;
+        if (isWalking && character.position.distanceTo(targetPos) > 0.08) {
+          resumeWalkAfterWave = true;
+        }
+        isWalking = false;
+        jumpTimer = JUMP_DURATION;
+        waveTimer = 2.0;
         idleWanderTimer = 3.2;
         return;
       }
@@ -412,6 +430,9 @@ export default function VoxelHeroCharacter() {
         hitPoint.z = zClamped;
         targetPos.copy(hitPoint);
         isWalking = true;
+        resumeWalkAfterWave = false;
+        jumpTimer = 0;
+        waveTimer = 0;
         idleWanderTimer = 4.5;
       }
     };
@@ -448,6 +469,16 @@ export default function VoxelHeroCharacter() {
     let rafId = 0;
     const tempVec = new THREE.Vector3();
 
+    const recoverScaleAndShadow = () => {
+      bodyRoot.scale.set(
+        bodyRoot.scale.x + (1 - bodyRoot.scale.x) * 0.25,
+        bodyRoot.scale.y + (1 - bodyRoot.scale.y) * 0.25,
+        bodyRoot.scale.z + (1 - bodyRoot.scale.z) * 0.25
+      );
+      shadow.scale.setScalar(shadow.scale.x + (1 - shadow.scale.x) * 0.25);
+      shadowMat.opacity += (0.45 - shadowMat.opacity) * 0.25;
+    };
+
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
@@ -468,47 +499,104 @@ export default function VoxelHeroCharacter() {
         leftLegPivot.rotation.x = swing;
         rightLegPivot.rotation.x = -swing;
         leftArmPivot.rotation.x = -swing * 0.7;
+        leftArmPivot.rotation.z *= 0.85;
         rightArmPivot.rotation.x = swing * 0.7;
         rightArmPivot.rotation.z *= 0.85;
         bodyRoot.position.y = Math.abs(Math.sin(t * 11)) * 0.08;
+        recoverScaleAndShadow();
       } else {
         isWalking = false;
 
-        // Turn gently toward viewer while resting
+        // Turn gently toward viewer while resting (brisker while hopping)
         let diff = 0 - character.rotation.y;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        character.rotation.y += diff * 0.09;
+        character.rotation.y += diff * (jumpTimer > 0 ? 0.16 : 0.09);
 
-        leftLegPivot.rotation.x *= 0.85;
-        rightLegPivot.rotation.x *= 0.85;
-        leftArmPivot.rotation.x *= 0.85;
+        if (jumpTimer > 0) {
+          jumpTimer = Math.max(0, jumpTimer - dt);
+          const p = 1 - jumpTimer / JUMP_DURATION;
 
-        if (waveTimer > 0) {
-          waveTimer = Math.max(0, waveTimer - dt);
-          const targetZ = 2.68 + Math.sin(t * 9) * 0.22;
-          rightArmPivot.rotation.z += (targetZ - rightArmPivot.rotation.z) * 0.22;
-          rightArmPivot.rotation.x *= 0.85;
-        } else {
-          rightArmPivot.rotation.z *= 0.88;
-          rightArmPivot.rotation.x *= 0.85;
+          let jumpY = 0;
+          let squashY = 1;
+          let squashXZ = 1;
 
-          // Autonomous end-to-end window width stroll when idle
-          idleWanderTimer -= dt;
-          if (idleWanderTimer <= 0) {
-            const zNext = Z_MIN + Math.random() * (Z_MAX - Z_MIN);
-            const maxX = getMaxWalkX();
-            // Alternate left & right ends across full window width without clipping
-            const nextX =
-              wanderDir * (maxX * (0.72 + Math.random() * 0.24));
-            wanderDir *= -1;
-            targetPos.set(nextX, 0, zNext);
-            isWalking = true;
-            idleWanderTimer = 2.2 + Math.random() * 2.0;
+          if (p < 0.78) {
+            // Smooth parabolic hop with subtle mid-air tuck
+            const airP = p / 0.78;
+            const arc = Math.sin(airP * Math.PI);
+            jumpY = arc * 0.36;
+            const stretch = arc * 0.06;
+            squashY = 1 + stretch;
+            squashXZ = 1 - stretch * 0.5;
+
+            leftLegPivot.rotation.x += (arc * 0.22 - leftLegPivot.rotation.x) * 0.25;
+            rightLegPivot.rotation.x += (-arc * 0.18 - rightLegPivot.rotation.x) * 0.25;
+            leftArmPivot.rotation.z += (-arc * 0.32 - leftArmPivot.rotation.z) * 0.25;
+
+            // Ease right arm up near the end of the hop so the wave starts seamlessly
+            const prepWave = airP > 0.45 ? (airP - 0.45) / 0.55 : 0;
+            const targetRightZ = arc * 0.35 + prepWave * 1.15;
+            rightArmPivot.rotation.z += (targetRightZ - rightArmPivot.rotation.z) * 0.22;
+          } else {
+            // Soft landing cushion before waving
+            const landP = (p - 0.78) / 0.22;
+            const cushion = Math.sin(landP * Math.PI);
+            jumpY = -cushion * 0.04;
+            squashY = 1 - cushion * 0.09;
+            squashXZ = 1 + cushion * 0.05;
+
+            leftLegPivot.rotation.x *= 0.75;
+            rightLegPivot.rotation.x *= 0.75;
+            leftArmPivot.rotation.z *= 0.75;
+            rightArmPivot.rotation.z += (1.7 - rightArmPivot.rotation.z) * 0.22;
           }
-        }
 
-        bodyRoot.position.y = Math.sin(t * 2.4) * 0.025;
+          leftArmPivot.rotation.x *= 0.8;
+          rightArmPivot.rotation.x *= 0.8;
+          bodyRoot.position.y = jumpY;
+          bodyRoot.scale.set(squashXZ, squashY, squashXZ);
+
+          const airHeight = Math.max(0, jumpY);
+          shadow.scale.setScalar(1 - airHeight * 0.5);
+          shadowMat.opacity = Math.max(0.22, 0.45 - airHeight * 0.45);
+        } else {
+          leftLegPivot.rotation.x *= 0.85;
+          rightLegPivot.rotation.x *= 0.85;
+          leftArmPivot.rotation.x *= 0.85;
+          leftArmPivot.rotation.z *= 0.82;
+          recoverScaleAndShadow();
+
+          if (waveTimer > 0) {
+            waveTimer = Math.max(0, waveTimer - dt);
+            const targetZ = 2.68 + Math.sin(t * 16) * 0.28;
+            rightArmPivot.rotation.z += (targetZ - rightArmPivot.rotation.z) * 0.38;
+            rightArmPivot.rotation.x *= 0.85;
+          } else if (resumeWalkAfterWave && dist > 0.08) {
+            resumeWalkAfterWave = false;
+            isWalking = true;
+          } else {
+            resumeWalkAfterWave = false;
+            rightArmPivot.rotation.z *= 0.88;
+            rightArmPivot.rotation.x *= 0.85;
+
+            // Autonomous end-to-end window width stroll when idle
+            idleWanderTimer -= dt;
+            if (idleWanderTimer <= 0) {
+              const zNext = Z_MIN + Math.random() * (Z_MAX - Z_MIN);
+              const maxX = getMaxWalkX();
+              // Alternate left & right ends across full window width without clipping
+              const nextX =
+                wanderDir * (maxX * (0.72 + Math.random() * 0.24));
+              wanderDir *= -1;
+              targetPos.set(nextX, 0, zNext);
+              isWalking = true;
+              idleWanderTimer = 2.2 + Math.random() * 2.0;
+            }
+          }
+
+          bodyRoot.position.y = Math.sin(t * 2.4) * 0.025;
+        }
       }
 
       // Subtle depth scaling: slightly smaller as he walks back (-Z), slightly larger forward (+Z)
@@ -560,7 +648,7 @@ export default function VoxelHeroCharacter() {
       const ch = container.clientHeight || displayH;
       const headTopWorld = new THREE.Vector3(
         character.position.x,
-        (2.14 + bodyRoot.position.y) * scaleRatio,
+        (2.24 + bodyRoot.position.y) * scaleRatio,
         character.position.z
       );
       headTopWorld.project(camera);

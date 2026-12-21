@@ -20,13 +20,27 @@ export default function AboutSection() {
             >
               a bit about me
             </h2>
-            <p
+            <div
               data-reveal="true"
-              className="mt-8 max-w-[34ch] text-[21px] leading-snug font-medium text-ink md:mt-10 md:text-[26px]"
+              className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center md:mt-10 md:gap-6"
             >
-              i&apos;m vedant, a computer science student and software &amp;
-              full-stack developer with hands-on web and mobile app experience.
-            </p>
+              <div
+                className="px-frame px-corners shrink-0 self-start"
+                style={{ "--bw": "3px" } as React.CSSProperties}
+              >
+                <div className="px-corners size-[112px] overflow-hidden bg-paper-2 md:size-[128px]">
+                  <img
+                    src={PROFILE.avatar}
+                    alt={PROFILE.fullName}
+                    className="pixelated h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <p className="max-w-[30ch] text-[21px] leading-snug font-medium text-ink md:text-[25px]">
+                i&apos;m vedant, a computer science student and software &amp;
+                full-stack developer with hands-on web and mobile app experience.
+              </p>
+            </div>
             <p
               data-reveal="true"
               data-reveal-delay="0.06"
