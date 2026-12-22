@@ -131,7 +131,7 @@ export default function VoxelHeroCharacter() {
     });
 
     const faceFrontTex = makePixelTexture(16, 16, (ctx) => {
-      fillNoise(ctx, 16, 16, ["#cba07c", "#c69974", "#d0a581"]);
+      fillNoise(ctx, 16, 16, ["#e6be9c", "#e0b692", "#ecc5a4"]);
 
       for (let y = 0; y < 5; y++) {
         for (let x = 0; x < 16; x++) {
@@ -162,23 +162,23 @@ export default function VoxelHeroCharacter() {
       ctx.fillRect(10, 8, 1, 1);
 
       // Rosy pixel cheeks
-      ctx.fillStyle = "#c97972";
+      ctx.fillStyle = "#dc8c82";
       ctx.fillRect(2, 11, 2, 1);
       ctx.fillRect(12, 11, 2, 1);
 
       // Small nose & parted mouth
-      ctx.fillStyle = "#b88561";
+      ctx.fillStyle = "#cf9c77";
       ctx.fillRect(7, 11, 2, 1);
-      ctx.fillStyle = "#a86b5b";
+      ctx.fillStyle = "#b87b69";
       ctx.fillRect(6, 13, 4, 1);
-      ctx.fillStyle = "#93584b";
+      ctx.fillStyle = "#a26758";
       ctx.fillRect(7, 14, 2, 1);
     });
 
     const makeHeadSideTex = (flipX: boolean) =>
       makePixelTexture(16, 16, (ctx) => {
         const px = (x: number) => (flipX ? 15 - x : x);
-        fillNoise(ctx, 16, 16, ["#cba07c", "#c69974"]);
+        fillNoise(ctx, 16, 16, ["#e6be9c", "#e0b692"]);
         // Top hair band
         for (let y = 0; y < 6; y++) {
           for (let x = 0; x < 16; x++) {
@@ -198,7 +198,7 @@ export default function VoxelHeroCharacter() {
         ctx.fillStyle = "#3d2715";
         ctx.fillRect(px(5), 6, 2, 2);
         // Vertical ear detail
-        ctx.fillStyle = "#b88561";
+        ctx.fillStyle = "#cf9c77";
         ctx.fillRect(px(8), 8, 1, 3);
       });
 
@@ -206,7 +206,7 @@ export default function VoxelHeroCharacter() {
     const headLeftTex = makeHeadSideTex(true);
 
     const chinTex = makePixelTexture(8, 8, (ctx) => {
-      fillNoise(ctx, 8, 8, ["#b88561", "#c69974"]);
+      fillNoise(ctx, 8, 8, ["#cfa07c", "#e0b692"]);
     });
 
     const sweaterPalette = ["#262c38", "#2c3342", "#202530"];
@@ -240,7 +240,7 @@ export default function VoxelHeroCharacter() {
       ctx.fillRect(0, 8, 8, 1);
       for (let y = 9; y < 12; y++) {
         for (let x = 0; x < 8; x++) {
-          ctx.fillStyle = (x + y) % 2 === 0 ? "#cba07c" : "#c1946f";
+          ctx.fillStyle = (x + y) % 2 === 0 ? "#e6be9c" : "#dab08c";
           ctx.fillRect(x, y, 1, 1);
         }
       }

@@ -150,14 +150,33 @@ vec3 sampleDayScene(vec2 uv, float t) {
     }
   }
 
-  // 3. Drifting sky clouds in upper-left & upper-right sky
-  float skyCloudZone = (1.0 - smoothstep(0.10, 0.28, uv.y)) *
-    ((1.0 - smoothstep(0.14, 0.28, uv.x)) + smoothstep(0.72, 0.86, uv.x));
-  if (skyCloudZone > 0.01) {
-    vec2 driftUV = vec2(fract(uv.x - t * 0.0045), uv.y);
-    vec3 cloudSample = texture2D(u_tex, driftUV).rgb;
-    float isCloud = smoothstep(0.74, 0.86, luma(cloudSample)) * (1.0 - smoothstep(0.05, 0.24, cloudSample.b - cloudSample.r));
-    base = mix(base, max(base, cloudSample), clamp(skyCloudZone, 0.0, 1.0) * isCloud * 0.65);
+  // 3. Real pixel-art clouds from valley-day drifting smoothly across the sky (tree-free sampling span)
+  float dayCloudBand = smoothstep(0.08, 0.12, uv.y) * (1.0 - smoothstep(0.24, 0.275, uv.y));
+  float isDaySky = smoothstep(0.56, 0.68, luma(base)) * smoothstep(0.76, 0.88, base.b);
+  if (dayCloudBand > 0.01 && isDaySky > 0.01) {
+    vec3 clearSky = (
+      texture2D(u_tex, vec2(0.49, uv.y)).rgb +
+      texture2D(u_tex, vec2(0.50, uv.y)).rgb +
+      texture2D(u_tex, vec2(0.51, uv.y)).rgb
+    ) / 3.0;
+
+    float staticCloudMask =
+      smoothstep(0.58, 0.72, base.r) *
+      smoothstep(0.80, 0.90, base.b) *
+      smoothstep(0.62, 0.74, luma(base));
+    vec3 skyClean = mix(base, clearSky, staticCloudMask * dayCloudBand * isDaySky);
+
+    // Sample only from [0.078, 0.922] where zero pine trees overlap the sky, using seamless mirror wrap
+    float span = 0.844;
+    float phase = (uv.x - t * 0.0065 - 0.078) / span;
+    float driftX = 0.078 + span * (1.0 - abs(fract(phase * 0.5) * 2.0 - 1.0));
+    vec3 cloudSample = texture2D(u_tex, vec2(driftX, uv.y)).rgb;
+    float driftedCloudMask =
+      smoothstep(0.58, 0.72, cloudSample.r) *
+      smoothstep(0.80, 0.90, cloudSample.b) *
+      smoothstep(0.62, 0.74, luma(cloudSample));
+
+    base = mix(skyClean, cloudSample, driftedCloudMask * dayCloudBand * isDaySky);
   }
 
   // 4. Left and right cliff waterfalls (dual-phase downward flow + mist)
@@ -324,14 +343,28 @@ vec3 sampleSunsetScene(vec2 uv, float t) {
     }
   }
 
-  // 3. Sunset cloud drift & warm underside glow
-  float cloudZone = smoothstep(0.06, 0.12, uv.y) * (1.0 - smoothstep(0.36, 0.46, uv.y));
-  if (cloudZone > 0.01) {
-    vec2 driftUV = vec2(fract(uv.x - t * 0.004), uv.y);
-    vec3 drifted = texture2D(u_tex, driftUV).rgb;
-    float isCloud = smoothstep(0.56, 0.76, luma(drifted)) * smoothstep(0.02, 0.16, drifted.r - drifted.b);
-    float warmPulse = 0.5 + 0.5 * sin(t * 0.85 + uv.x * 6.5);
-    base = mix(base, drifted + vec3(0.04, 0.02, 0.01) * warmPulse, cloudZone * isCloud * 0.42);
+  // 3. Original sunset pixel-art clouds drifting smoothly across the sky (zero mountain/tree cutouts)
+  float sunsetCloudBand = smoothstep(0.09, 0.12, uv.y) * (1.0 - smoothstep(0.39, 0.43, uv.y));
+  float isSunsetSky = smoothstep(0.56, 0.68, base.r);
+  if (sunsetCloudBand > 0.01 && isSunsetSky > 0.01) {
+    vec3 clearSky = (
+      texture2D(u_tex, vec2(0.49, uv.y)).rgb +
+      texture2D(u_tex, vec2(0.50, uv.y)).rgb +
+      texture2D(u_tex, vec2(0.51, uv.y)).rgb
+    ) / 3.0;
+
+    float staticCloudMask = smoothstep(0.02, 0.07, length(base - clearSky));
+    vec3 skyClean = mix(base, clearSky, staticCloudMask * sunsetCloudBand * isSunsetSky);
+
+    // Seamless mirrored horizontal scroll preserves the exact original valley-sunset cloud shapes
+    float driftX = 1.0 - abs(fract((uv.x - t * 0.0052) * 0.5) * 2.0 - 1.0);
+    vec3 drifted = texture2D(u_tex, vec2(driftX, uv.y)).rgb;
+    float driftedIsSky = smoothstep(0.56, 0.68, drifted.r);
+    float driftedCloudMask = smoothstep(0.02, 0.07, length(drifted - clearSky)) * driftedIsSky;
+
+    float warmPulse = 0.5 + 0.5 * sin(t * 0.7 + uv.x * 5.0);
+    vec3 driftedCol = drifted + vec3(0.025, 0.012, 0.006) * warmPulse * driftedCloudMask;
+    base = mix(skyClean, driftedCol, driftedCloudMask * sunsetCloudBand * isSunsetSky);
   }
 
   // 4. Winding sunset river ripple + golden-rose sun glints
