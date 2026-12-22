@@ -38,10 +38,8 @@ function createTexturedMat(tex: THREE.CanvasTexture): THREE.MeshLambertMaterial 
 
 export default function VoxelHeroCharacter() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
   const [lineIndex, setLineIndex] = useState(0);
-  const [bubbleX, setBubbleX] = useState<number>(400);
-  const [bubbleY, setBubbleY] = useState<number>(18);
-  const [bubbleSide, setBubbleSide] = useState<"left" | "right">("right");
 
   useEffect(() => {
     const container = containerRef.current;
@@ -474,6 +472,15 @@ export default function VoxelHeroCharacter() {
     // Global cursor tracking across the whole browser window
     const mouseClient = { x: displayW / 2, y: displayH / 2, active: false };
     let headScreenPos = { x: displayW / 2, y: displayH / 2 };
+    let cachedRect = renderer.domElement.getBoundingClientRect();
+    let cachedW = displayW;
+    let cachedH = displayH;
+
+    const refreshRect = () => {
+      cachedRect = renderer.domElement.getBoundingClientRect();
+      cachedW = container.clientWidth || cachedRect.width || displayW;
+      cachedH = container.clientHeight || cachedRect.height || displayH;
+    };
 
     const handleWindowPointerMove = (e: PointerEvent) => {
       mouseClient.x = e.clientX;
@@ -482,9 +489,9 @@ export default function VoxelHeroCharacter() {
     };
 
     const handleClick = (e: MouseEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      refreshRect();
+      pointer.x = ((e.clientX - cachedRect.left) / cachedRect.width) * 2 - 1;
+      pointer.y = -((e.clientY - cachedRect.top) / cachedRect.height) * 2 + 1;
 
       raycaster.setFromCamera(pointer, camera);
 
@@ -541,11 +548,20 @@ export default function VoxelHeroCharacter() {
       const maxX = getMaxWalkX();
       character.position.x = THREE.MathUtils.clamp(character.position.x, -maxX, maxX);
       targetPos.x = THREE.MathUtils.clamp(targetPos.x, -maxX, maxX);
+      refreshRect();
     };
     window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", refreshRect, { passive: true });
 
     const clock = new THREE.Clock();
     let rafId = 0;
+    let isVisible = true;
+    let destroyed = false;
+    let lastRenderTime = 0;
+    let lastBubbleX = -9999;
+    let lastBubbleY = -9999;
+    let lastBubbleSide: "left" | "right" = "right";
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const tempVec = new THREE.Vector3();
 
     const recoverScaleAndShadow = () => {
@@ -558,8 +574,20 @@ export default function VoxelHeroCharacter() {
       shadowMat.opacity += (0.45 - shadowMat.opacity) * 0.25;
     };
 
-    const animate = () => {
+    const animate = (now: number) => {
+      if (destroyed || !isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
+
+      const frameInterval =
+        cachedW < 768 || isCoarsePointer ? 28 : 0;
+      if (frameInterval > 0 && now - lastRenderTime < frameInterval) {
+        return;
+      }
+      lastRenderTime = now;
+
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
@@ -741,20 +769,19 @@ export default function VoxelHeroCharacter() {
       character.scale.setScalar(depthScale);
       const scaleRatio = depthScale / baseScale;
 
-      // Compute head's live viewport position so his head follows the cursor from anywhere on screen
-      const rect = renderer.domElement.getBoundingClientRect();
-      const headWorld = new THREE.Vector3(
-        character.position.x,
-        (1.64 + bodyRoot.position.y) * scaleRatio,
-        character.position.z
-      );
-      headWorld.project(camera);
-      headScreenPos = {
-        x: rect.left + ((headWorld.x + 1) / 2) * rect.width,
-        y: rect.top + ((-headWorld.y + 1) / 2) * rect.height,
-      };
-
+      // Compute head's live viewport position only when cursor is active (uses cached rect, zero layout thrash)
       if (mouseClient.active) {
+        const headWorld = new THREE.Vector3(
+          character.position.x,
+          (1.64 + bodyRoot.position.y) * scaleRatio,
+          character.position.z
+        );
+        headWorld.project(camera);
+        headScreenPos = {
+          x: cachedRect.left + ((headWorld.x + 1) / 2) * cachedRect.width,
+          y: cachedRect.top + ((-headWorld.y + 1) / 2) * cachedRect.height,
+        };
+
         let bodyYaw = character.rotation.y;
         while (bodyYaw > Math.PI) bodyYaw -= Math.PI * 2;
         while (bodyYaw < -Math.PI) bodyYaw += Math.PI * 2;
@@ -780,8 +807,8 @@ export default function VoxelHeroCharacter() {
 
       renderer.render(scene, camera);
 
-      const cw = container.clientWidth || displayW;
-      const ch = container.clientHeight || displayH;
+      const cw = cachedW;
+      const ch = cachedH;
       const headTopWorld = new THREE.Vector3(
         character.position.x,
         (2.24 + bodyRoot.position.y) * scaleRatio,
@@ -790,21 +817,69 @@ export default function VoxelHeroCharacter() {
       headTopWorld.project(camera);
       const sx = ((headTopWorld.x + 1) / 2) * cw;
       const sy = ((-headTopWorld.y + 1) / 2) * ch;
-      const side = sx > cw * 0.68 ? "left" : "right";
-      setBubbleSide(side);
-      setBubbleX(
+      const side: "left" | "right" = sx > cw * 0.68 ? "left" : "right";
+      const nextX = Math.round(
         side === "right"
           ? Math.min(cw - 190, Math.max(14, sx + 14))
           : Math.max(14, sx - 170)
       );
-      setBubbleY(Math.max(2, Math.min(ch - 60, sy - 46)));
+      const nextY = Math.round(Math.max(2, Math.min(ch - 60, sy - 46)));
+
+      const bubbleEl = bubbleRef.current;
+      if (bubbleEl) {
+        if (side !== lastBubbleSide) {
+          lastBubbleSide = side;
+          bubbleEl.dataset.side = side;
+        }
+        if (nextX !== lastBubbleX || nextY !== lastBubbleY) {
+          lastBubbleX = nextX;
+          lastBubbleY = nextY;
+          bubbleEl.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)`;
+        }
+      }
     };
 
-    animate();
+    const startLoop = () => {
+      if (!destroyed && !rafId && isVisible && !document.hidden) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) {
+          refreshRect();
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(container);
+
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        startLoop();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    startLoop();
 
     return () => {
+      destroyed = true;
       cancelAnimationFrame(rafId);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", refreshRect);
       window.removeEventListener("pointermove", handleWindowPointerMove);
       window.removeEventListener("pointerdown", handleWindowPointerMove);
       renderer.domElement.removeEventListener("click", handleClick);
@@ -828,10 +903,11 @@ export default function VoxelHeroCharacter() {
 
       {/* Pixel speech bubble with 2-step pixel tail */}
       <div
+        ref={bubbleRef}
         aria-live="polite"
-        data-side={bubbleSide}
-        className="group/bubble pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-200 ease-[steps(2)]"
-        style={{ transform: `translate(${bubbleX}px, ${bubbleY}px)` }}
+        data-side="right"
+        className="group/bubble pointer-events-none absolute top-0 left-0 z-20 transition-opacity duration-200 ease-[steps(2)] will-change-transform"
+        style={{ transform: "translate3d(400px, 18px, 0)" }}
       >
         <div
           className="px-frame px-corners"

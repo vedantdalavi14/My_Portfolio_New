@@ -240,47 +240,53 @@ vec3 sampleDayScene(vec2 uv, float t) {
   }
 
   // 7. Small leaves & wildflower petals tumbling in the curved left-to-right wind
-  for (int i = 0; i < 14; i++) {
-    float fi = float(i);
-    float speed = 0.052 + mod(fi * 0.017, 0.042);
-    float lx = fract(0.06 + fi * 0.071 + t * speed);
-    float swirl = sin(t * 2.0 + lx * 8.0 + fi * 1.9) * 0.036 + cos(t * 3.1 - lx * 5.0 + fi) * 0.012;
-    float ly = 0.34 + 0.58 * fract(0.13 + fi * 0.317) + swirl;
-    vec2 dp = (uv - vec2(lx, ly)) * vec2(u_imgAspect, 1.0);
-    float ang = t * (2.2 + mod(fi, 3.0) * 0.85) + fi * 1.4;
-    float ca = cos(ang);
-    float sa = sin(ang);
-    vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
-    if (abs(rp.x) < 0.0046 && abs(rp.y) < 0.0021) {
-      vec3 leafCol = mod(fi, 5.0) < 0.5
-        ? vec3(0.95, 0.96, 0.88)
-        : (mod(fi, 2.0) < 0.5 ? vec3(0.36, 0.62, 0.20) : vec3(0.56, 0.78, 0.24));
-      base = mix(base, leafCol, 0.92);
+  if (uv.y > 0.28 && uv.y < 0.98) {
+    for (int i = 0; i < 14; i++) {
+      float fi = float(i);
+      float speed = 0.052 + mod(fi * 0.017, 0.042);
+      float lx = fract(0.06 + fi * 0.071 + t * speed);
+      float swirl = sin(t * 2.0 + lx * 8.0 + fi * 1.9) * 0.036 + cos(t * 3.1 - lx * 5.0 + fi) * 0.012;
+      float ly = 0.34 + 0.58 * fract(0.13 + fi * 0.317) + swirl;
+      vec2 dp = (uv - vec2(lx, ly)) * vec2(u_imgAspect, 1.0);
+      float ang = t * (2.2 + mod(fi, 3.0) * 0.85) + fi * 1.4;
+      float ca = cos(ang);
+      float sa = sin(ang);
+      vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
+      if (abs(rp.x) < 0.0046 && abs(rp.y) < 0.0021) {
+        vec3 leafCol = mod(fi, 5.0) < 0.5
+          ? vec3(0.95, 0.96, 0.88)
+          : (mod(fi, 2.0) < 0.5 ? vec3(0.36, 0.62, 0.20) : vec3(0.56, 0.78, 0.24));
+        base = mix(base, leafCol, 0.92);
+      }
     }
   }
 
   // Floating sunlit pollen motes over the meadow
-  for (int i = 0; i < 8; i++) {
-    float fi = float(i);
-    float speed = 0.018 + mod(fi * 0.0043, 0.012);
-    float mx = fract(0.09 + fi * 0.127 + t * speed);
-    float my = 0.60 + 0.33 * fract(0.19 + fi * 0.271) + sin(t * 1.4 + fi * 2.1) * 0.024;
-    float d = length((uv - vec2(mx, my)) * vec2(u_imgAspect, 1.0));
-    float pulse = 0.45 + 0.55 * sin(t * 2.3 + fi * 1.7);
-    float mote = (1.0 - smoothstep(0.001, 0.0052, d)) * pulse;
-    base += vec3(0.22, 0.22, 0.12) * mote;
+  if (uv.y > 0.56) {
+    for (int i = 0; i < 8; i++) {
+      float fi = float(i);
+      float speed = 0.018 + mod(fi * 0.0043, 0.012);
+      float mx = fract(0.09 + fi * 0.127 + t * speed);
+      float my = 0.60 + 0.33 * fract(0.19 + fi * 0.271) + sin(t * 1.4 + fi * 2.1) * 0.024;
+      float d = length((uv - vec2(mx, my)) * vec2(u_imgAspect, 1.0));
+      float pulse = 0.45 + 0.55 * sin(t * 2.3 + fi * 1.7);
+      float mote = (1.0 - smoothstep(0.001, 0.0052, d)) * pulse;
+      base += vec3(0.22, 0.22, 0.12) * mote;
+    }
   }
 
   // Distant tiny birds gliding through the alpine pass
-  for (int b = 0; b < 3; b++) {
-    float fb = float(b);
-    float bx = fract(0.28 + fb * 0.045 + t * 0.016);
-    float by = 0.32 + fb * 0.022 + sin(t * 1.5 + fb * 1.9) * 0.008;
-    vec2 dp = (uv - vec2(bx, by)) * vec2(u_imgAspect, 1.0);
-    float flap = sin(t * 7.5 + fb * 2.4) * 0.0022;
-    float wing = abs(dp.y - abs(dp.x) * (0.45 + flap * 110.0));
-    if (abs(dp.x) < 0.0065 && wing < 0.0016) {
-      base = mix(base, vec3(0.24, 0.34, 0.46), 0.72);
+  if (uv.y > 0.29 && uv.y < 0.40) {
+    for (int b = 0; b < 3; b++) {
+      float fb = float(b);
+      float bx = fract(0.28 + fb * 0.045 + t * 0.016);
+      float by = 0.32 + fb * 0.022 + sin(t * 1.5 + fb * 1.9) * 0.008;
+      vec2 dp = (uv - vec2(bx, by)) * vec2(u_imgAspect, 1.0);
+      float flap = sin(t * 7.5 + fb * 2.4) * 0.0022;
+      float wing = abs(dp.y - abs(dp.x) * (0.45 + flap * 110.0));
+      if (abs(dp.x) < 0.0065 && wing < 0.0016) {
+        base = mix(base, vec3(0.24, 0.34, 0.46), 0.72);
+      }
     }
   }
 
@@ -388,44 +394,50 @@ vec3 sampleSunsetScene(vec2 uv, float t) {
   base += vec3(0.068, 0.038, 0.016) * sunFalloff * glowBreath;
 
   // 6. Warm autumn/amber leaves drifting left-to-right in the dusk breeze
-  for (int i = 0; i < 10; i++) {
-    float fi = float(i);
-    float speed = 0.044 + mod(fi * 0.015, 0.034);
-    float lx = fract(0.08 + fi * 0.103 + t * speed);
-    float swirl = sin(t * 1.8 + lx * 7.5 + fi * 2.1) * 0.032 + cos(t * 2.7 - lx * 4.5 + fi) * 0.010;
-    float ly = 0.42 + 0.50 * fract(0.17 + fi * 0.293) + swirl;
-    vec2 dp = (uv - vec2(lx, ly)) * vec2(u_imgAspect, 1.0);
-    float ang = t * (1.9 + mod(fi, 3.0) * 0.75) + fi * 1.2;
-    float ca = cos(ang);
-    float sa = sin(ang);
-    vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
-    if (abs(rp.x) < 0.0048 && abs(rp.y) < 0.0022) {
-      vec3 leafCol = mod(fi, 2.0) < 0.5 ? vec3(0.88, 0.54, 0.20) : vec3(0.76, 0.36, 0.18);
-      base = mix(base, leafCol, 0.88);
+  if (uv.y > 0.36 && uv.y < 0.98) {
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float speed = 0.044 + mod(fi * 0.015, 0.034);
+      float lx = fract(0.08 + fi * 0.103 + t * speed);
+      float swirl = sin(t * 1.8 + lx * 7.5 + fi * 2.1) * 0.032 + cos(t * 2.7 - lx * 4.5 + fi) * 0.010;
+      float ly = 0.42 + 0.50 * fract(0.17 + fi * 0.293) + swirl;
+      vec2 dp = (uv - vec2(lx, ly)) * vec2(u_imgAspect, 1.0);
+      float ang = t * (1.9 + mod(fi, 3.0) * 0.75) + fi * 1.2;
+      float ca = cos(ang);
+      float sa = sin(ang);
+      vec2 rp = vec2(dp.x * ca - dp.y * sa, dp.x * sa + dp.y * ca);
+      if (abs(rp.x) < 0.0048 && abs(rp.y) < 0.0022) {
+        vec3 leafCol = mod(fi, 2.0) < 0.5 ? vec3(0.88, 0.54, 0.20) : vec3(0.76, 0.36, 0.18);
+        base = mix(base, leafCol, 0.88);
+      }
     }
   }
 
   // Warm dusk fireflies floating over the golden meadow
-  for (int i = 0; i < 12; i++) {
-    float fi = float(i);
-    float fx = fract(0.07 + fi * 0.083 + sin(t * 0.25 + fi * 1.9) * 0.025 + t * 0.004 * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0));
-    float fy = 0.68 + 0.27 * fract(0.17 + fi * 0.317) + sin(t * 1.25 + fi * 2.3) * 0.018;
-    float d = length((uv - vec2(fx, fy)) * vec2(u_imgAspect, 1.0));
-    float glow = 0.35 + 0.65 * sin(t * 2.6 + fi * 2.1);
-    float ff = (1.0 - smoothstep(0.0012, 0.0065, d)) * glow;
-    base += vec3(0.36, 0.24, 0.08) * ff;
+  if (uv.y > 0.64) {
+    for (int i = 0; i < 12; i++) {
+      float fi = float(i);
+      float fx = fract(0.07 + fi * 0.083 + sin(t * 0.25 + fi * 1.9) * 0.025 + t * 0.004 * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0));
+      float fy = 0.68 + 0.27 * fract(0.17 + fi * 0.317) + sin(t * 1.25 + fi * 2.3) * 0.018;
+      float d = length((uv - vec2(fx, fy)) * vec2(u_imgAspect, 1.0));
+      float glow = 0.35 + 0.65 * sin(t * 2.6 + fi * 2.1);
+      float ff = (1.0 - smoothstep(0.0012, 0.0065, d)) * glow;
+      base += vec3(0.36, 0.24, 0.08) * ff;
+    }
   }
 
   // Flock of tiny dark-violet birds gliding across the sunset sky (like sunset.py)
-  for (int b = 0; b < 4; b++) {
-    float fb = float(b);
-    float bx = fract(0.14 + fb * 0.036 + t * 0.018);
-    float by = 0.34 + abs(fb - 1.5) * 0.016 + sin(t * 1.4 + fb * 1.7) * 0.006;
-    vec2 dp = (uv - vec2(bx, by)) * vec2(u_imgAspect, 1.0);
-    float flap = sin(t * 7.8 + fb * 2.1) * 0.0022;
-    float wing = abs(dp.y - abs(dp.x) * (0.45 + flap * 115.0));
-    if (abs(dp.x) < 0.007 && wing < 0.0017) {
-      base = mix(base, vec3(0.32, 0.22, 0.34), 0.78);
+  if (uv.y > 0.31 && uv.y < 0.42) {
+    for (int b = 0; b < 4; b++) {
+      float fb = float(b);
+      float bx = fract(0.14 + fb * 0.036 + t * 0.018);
+      float by = 0.34 + abs(fb - 1.5) * 0.016 + sin(t * 1.4 + fb * 1.7) * 0.006;
+      vec2 dp = (uv - vec2(bx, by)) * vec2(u_imgAspect, 1.0);
+      float flap = sin(t * 7.8 + fb * 2.1) * 0.0022;
+      float wing = abs(dp.y - abs(dp.x) * (0.45 + flap * 115.0));
+      if (abs(dp.x) < 0.007 && wing < 0.0017) {
+        base = mix(base, vec3(0.32, 0.22, 0.34), 0.78);
+      }
     }
   }
 
@@ -449,15 +461,9 @@ void main() {
   float levels = u_isSunset > 0.5 ? 28.0 : 32.0;
   col = floor(clamp(col + b * 0.024, 0.0, 0.999) * levels) / levels;
 
-  // Soft 4-tap neighbor bloom on bright highlights
-  vec2 stepPx = vec2(u_dotSize * 1.65);
-  vec3 n1 = sampleScene(toImageUV(cellCenterPx + vec2(stepPx.x, stepPx.y)), u_time);
-  vec3 n2 = sampleScene(toImageUV(cellCenterPx + vec2(-stepPx.x, stepPx.y)), u_time);
-  vec3 n3 = sampleScene(toImageUV(cellCenterPx + vec2(stepPx.x, -stepPx.y)), u_time);
-  vec3 n4 = sampleScene(toImageUV(cellCenterPx + vec2(-stepPx.x, -stepPx.y)), u_time);
-  vec3 avgNeighbor = (n1 + n2 + n3 + n4) * 0.25;
+  // Single-pass highlight bloom (avoids 4 extra full sampleScene passes per pixel on mobile GPUs)
   float thresh = u_isSunset > 0.5 ? 0.62 : 0.72;
-  vec3 bloom = max(vec3(0.0), avgNeighbor - thresh) * 1.45;
+  vec3 bloom = max(vec3(0.0), col - thresh) * 1.25;
 
   // Round soft-edged dot mask (kept brighter in upper sky so #141a24 ink text stays crisp)
   float dist = length(localUV - 0.5);
@@ -471,7 +477,7 @@ void main() {
   edgeFloor = clamp(edgeFloor, 0.35, 0.86);
 
   vec3 dotted = col * mix(edgeFloor, 1.07, dotShape);
-  vec3 result = dotted + bloom * (u_isSunset > 0.5 ? 0.36 : 0.22);
+  vec3 result = dotted + bloom * (u_isSunset > 0.5 ? 0.32 : 0.20) * (0.65 + 0.35 * dotShape);
 
   // Tiny subtle per-dot organic luminance variation
   float micro = (hash12(cellId) - 0.5) * 0.014;
@@ -562,12 +568,18 @@ export default function AnimatedValleyBackdrop({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
+    let frameIntervalMs = 0;
 
     const updateSize = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const displayW = canvas.clientWidth || window.innerWidth;
       const displayH = canvas.clientHeight || window.innerHeight;
+      const isMobile = displayW < 768 || isCoarsePointer;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      frameIntervalMs = isMobile ? 32 : 0;
+
       const w = Math.max(1, Math.round(displayW * dpr));
       const h = Math.max(1, Math.round(displayH * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -602,13 +614,18 @@ export default function AnimatedValleyBackdrop({
     };
 
     const startTime = performance.now();
-    const tick = () => {
+    let lastDraw = 0;
+    const tick = (now: number) => {
       if (destroyed || !isVisible || document.hidden || reducedMotion) {
         rafId = 0;
         return;
       }
       rafId = requestAnimationFrame(tick);
-      drawFrame((performance.now() - startTime) * 0.001);
+      if (frameIntervalMs > 0 && now - lastDraw < frameIntervalMs) {
+        return;
+      }
+      lastDraw = now;
+      drawFrame((now - startTime) * 0.001);
     };
 
     const startLoop = () => {
@@ -684,12 +701,14 @@ export default function AnimatedValleyBackdrop({
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      <img
-        src={src}
-        alt=""
-        draggable={false}
-        className="pixelated h-full w-full object-cover object-[50%_100%]"
-      />
+      {!ready && (
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          className="pixelated h-full w-full object-cover object-[50%_100%]"
+        />
+      )}
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${
