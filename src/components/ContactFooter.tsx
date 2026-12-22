@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import AnimatedValleyBackdrop from "./AnimatedValleyBackdrop";
 
 interface ContactFooterProps {
   onNavigate: (targetId: string) => void;
@@ -79,14 +80,11 @@ export default function ContactFooter({ onNavigate }: ContactFooterProps) {
       id="contact"
       className="relative isolate flex min-h-[90svh] flex-col overflow-hidden bg-sky"
     >
-      {/* Sunset Pixel-Art Alpine Valley Backdrop */}
-      <img
+      {/* Animated Dot-Matrix Sunset Alpine Valley Backdrop */}
+      <AnimatedValleyBackdrop
         src="/images/valley-sunset.jpg"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        loading="lazy"
-        className="pixelated absolute inset-0 -z-10 h-full w-full object-cover object-[50%_100%]"
+        variant="sunset"
+        className="-z-10"
       />
 
       {/* Exact Stepped SVG Top Edge Transition */}

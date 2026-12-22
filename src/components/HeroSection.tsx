@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import AnimatedValleyBackdrop from "./AnimatedValleyBackdrop";
 import VoxelHeroCharacter from "./VoxelHeroCharacter";
 
 interface HeroSectionProps {
@@ -15,13 +16,11 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
       className="relative flex min-h-[100svh] flex-col overflow-hidden bg-sky"
       aria-label="intro"
     >
-      {/* Daytime Pixel-Art Alpine Valley Backdrop */}
-      <img
+      {/* Animated Dot-Matrix Daytime Alpine Valley Backdrop */}
+      <AnimatedValleyBackdrop
         data-bg="true"
         src="/images/valley-day.jpg?v=2"
-        alt=""
-        draggable={false}
-        className="pixelated absolute inset-0 h-full w-full object-cover object-[50%_100%]"
+        variant="day"
       />
 
       {/* Centered Hero Copy */}

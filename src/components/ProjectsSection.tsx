@@ -5,14 +5,130 @@ import {
   ArrowUpRight,
   CheckSquare,
   ExternalLink,
+  FileSearch,
   Github,
   MessageSquare,
+  Share2,
+  Terminal,
   Workflow,
   X,
 } from "lucide-react";
 import { PROJECTS, type ProjectItem } from "@/data/portfolio";
 
 function LaptopScreenContent({ project }: { project: ProjectItem }) {
+  if (project.previewKind === "file-share-ui") {
+    return (
+      <div className="flex h-full w-full flex-col justify-between bg-paper p-3 text-ink transition-transform duration-300 ease-[steps(3)] group-hover:-translate-y-[2%] group-hover:scale-[1.04]">
+        <div className="flex items-center justify-between border-b border-ink/20 pb-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="size-2 bg-grass" />
+            <span className="font-pixel text-[13px] leading-none text-ink">
+              snapshare · p2p room
+            </span>
+          </div>
+          <Share2 className="w-3.5 h-3.5 text-grass" />
+        </div>
+        <div className="my-auto flex items-center gap-2.5">
+          {project.image && (
+            <div className="shrink-0 border-2 border-ink bg-paper-2 p-1.5">
+              <img
+                src={project.image}
+                alt={project.title}
+                loading="lazy"
+                className="h-11 w-11 object-contain"
+              />
+            </div>
+          )}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center justify-between border border-ink bg-white px-2 py-1 text-[9px] font-mono-tech">
+              <span>room #ope-42</span>
+              <span className="text-grass">p2p ✓</span>
+            </div>
+            <div className="border border-ink bg-ink px-2 py-1 text-[9px] font-mono-tech text-paper">
+              <div className="flex justify-between">
+                <span>bundle.zip</span>
+                <span className="text-sky">24h</span>
+              </div>
+              <div className="mt-1 h-1 w-full bg-paper/20">
+                <div className="h-full w-4/5 bg-grass" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-t border-ink/20 pt-1 text-[9px] font-mono-tech text-ink-soft">
+          <span>webrtc + supabase</span>
+          <span>connected</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.previewKind === "resume-ui") {
+    return (
+      <div className="flex h-full w-full flex-col justify-between bg-[#141a24] p-3 text-paper transition-transform duration-300 ease-[steps(3)] group-hover:-translate-y-[2%] group-hover:scale-[1.04]">
+        <div className="flex items-center justify-between border-b border-paper/15 pb-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="size-2 bg-sky" />
+            <span className="font-pixel text-[13px] leading-none text-paper">
+              spacy · resume parser
+            </span>
+          </div>
+          <FileSearch className="w-3.5 h-3.5 text-sky" />
+        </div>
+        <div className="my-auto space-y-1.5">
+          <div className="flex items-center justify-between bg-paper/10 px-2 py-1 text-[9px] font-mono-tech">
+            <span>role match</span>
+            <span className="text-grass font-semibold">92% fit ✓</span>
+          </div>
+          <div className="h-1.5 w-full bg-paper/15">
+            <div className="h-full w-[92%] bg-grass" />
+          </div>
+          <div className="flex flex-wrap gap-1 pt-0.5 text-[9px] font-mono-tech">
+            <span className="bg-paper/10 px-1.5 py-0.5 text-sky">python</span>
+            <span className="bg-paper/10 px-1.5 py-0.5 text-paper">flask</span>
+            <span className="bg-grass px-1.5 py-0.5 text-paper">nlp ✓</span>
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-t border-paper/15 pt-1 text-[9px] font-mono-tech text-paper/60">
+          <span>spacy + regex</span>
+          <span>parsed</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.previewKind === "csv-ui") {
+    return (
+      <div className="flex h-full w-full flex-col justify-between bg-paper-2 p-3 text-ink transition-transform duration-300 ease-[steps(3)] group-hover:-translate-y-[2%] group-hover:scale-[1.04]">
+        <div className="flex items-center justify-between border-b border-ink/20 pb-1.5">
+          <span className="font-pixel text-[13px] leading-none text-ink">
+            csv-cleaner · cli
+          </span>
+          <Terminal className="w-3.5 h-3.5 text-grass" />
+        </div>
+        <div className="my-auto space-y-1.5">
+          <div className="border-2 border-ink bg-ink px-2 py-1 text-[9px] font-mono-tech text-paper">
+            $ clean raw.csv --dedupe
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 text-[9px] font-mono-tech">
+            <div className="border border-ink bg-white px-2 py-1">
+              <span className="block text-ink-soft">nulls fixed</span>
+              <span className="font-semibold text-ink">148 rows</span>
+            </div>
+            <div className="border border-ink bg-[#e3eed0] px-2 py-1">
+              <span className="block text-grass">dupes drop</span>
+              <span className="font-semibold text-ink">34 ✓</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-t border-ink/20 pt-1 text-[9px] font-mono-tech text-ink-soft">
+          <span>python + pandas</span>
+          <span>exported</span>
+        </div>
+      </div>
+    );
+  }
+
   if (project.previewKind === "image" && project.image) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-paper via-paper-2 to-sky/30 p-5">

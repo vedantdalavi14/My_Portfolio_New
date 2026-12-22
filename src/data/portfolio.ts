@@ -11,8 +11,11 @@ export interface CredentialCard {
 
 export type ProjectPreviewKind =
   | "image"
+  | "file-share-ui"
   | "chat-ui"
+  | "resume-ui"
   | "n8n-flow"
+  | "csv-ui"
   | "task-board";
 
 export interface ProjectItem {
@@ -167,8 +170,8 @@ export const PROJECTS: ProjectItem[] = [
     categoryYear: "hybrid p2p + cloud · webrtc, socket.io, react, supabase",
     description:
       "Hybrid real-time file sharing platform supporting direct peer-to-peer WebRTC transfers, live chat via Socket.IO, and temporary 24-hour Supabase cloud storage.",
-    previewKind: "image",
-    image: "/images/ope_ope_no_mi1.png",
+    previewKind: "file-share-ui",
+    image: "/images/ope_ope_no_mi.png",
     githubUrl: "https://github.com/vedantdalavi14/File_Share",
     demoUrl: "https://file-share-w2g2.onrender.com/",
     demoLabel: "live demo",
@@ -200,8 +203,7 @@ export const PROJECTS: ProjectItem[] = [
     categoryYear: "nlp & matching · python, flask, spacy, regex",
     description:
       "Extracts text from resumes, identifies technical skills using spaCy NLP and regex pipelines, estimates experience, and evaluates role alignment.",
-    previewKind: "image",
-    image: "/images/resume.png",
+    previewKind: "resume-ui",
     githubUrl: "https://github.com/vedantdalavi14/Resume",
     stack: ["Python", "Flask", "spaCy", "Regex", "NLP"],
   },
@@ -223,8 +225,7 @@ export const PROJECTS: ProjectItem[] = [
     categoryYear: "cli automation · python, argparse, pandas",
     description:
       "Python CLI data-cleaning utility built with argparse and Pandas to automate deduplication, missing-value handling, and schema standardization on messy CSVs.",
-    previewKind: "image",
-    image: "/images/csv.png",
+    previewKind: "csv-ui",
     githubUrl: "https://github.com/vedantdalavi14/CSV",
     stack: ["Python", "argparse", "Pandas", "CLI"],
   },

@@ -81,12 +81,25 @@ export default function VoxelHeroCharacter() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.65);
+    // Alpine sky + grass bounce + warm directional sunlight & back rim light
+    const hemi = new THREE.HemisphereLight(0xaee0ff, 0x6ba624, 1.05);
+    scene.add(hemi);
+
+    const ambient = new THREE.AmbientLight(0xfff6e5, 0.28);
     scene.add(ambient);
 
-    const sun = new THREE.DirectionalLight(0xfff9e8, 0.8);
-    sun.position.set(4, 10, 7);
+    const sun = new THREE.DirectionalLight(0xfff0c2, 1.85);
+    sun.position.set(-4.5, 9.5, 6.5);
     scene.add(sun);
+
+    const rimLight = new THREE.DirectionalLight(0xfff7dc, 0.65);
+    rimLight.position.set(3.5, 5.0, -6.0);
+    scene.add(rimLight);
+
+    // Meadow grass upward bounce light so sunlit grass tints shoes/jeans/chin naturally
+    const meadowBounce = new THREE.DirectionalLight(0x9be042, 0.45);
+    meadowBounce.position.set(0, -6, 3);
+    scene.add(meadowBounce);
 
     const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const raycaster = new THREE.Raycaster();
@@ -255,8 +268,22 @@ export default function VoxelHeroCharacter() {
       shadowMat
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.01;
+    shadow.position.set(0.08, 0.01, -0.05);
     character.add(shadow);
+
+    // Subtle warm sunlit meadow highlight beneath the character
+    const sunPatchMat = new THREE.MeshBasicMaterial({
+      color: 0xfff3b8,
+      transparent: true,
+      opacity: 0.18,
+    });
+    const sunPatch = new THREE.Mesh(
+      new THREE.CircleGeometry(0.88, 16),
+      sunPatchMat
+    );
+    sunPatch.rotation.x = -Math.PI / 2;
+    sunPatch.position.set(-0.08, 0.005, 0.06);
+    character.add(sunPatch);
 
     const bodyRoot = new THREE.Group();
     character.add(bodyRoot);
@@ -358,16 +385,52 @@ export default function VoxelHeroCharacter() {
     addHairBlock(0.98, 0.12, 0.9, 0, 0.88, -0.01);
     addHairBlock(0.76, 0.06, 0.68, 0, 0.97, -0.02, hairTipMat);
 
-    // Top cowlick tufts above crown (y=1.00..1.06)
-    addHairBlock(0.16, 0.07, 0.16, -0.18, 1.035, 0.12, hairTipMat);
-    addHairBlock(0.18, 0.06, 0.16, 0.16, 1.03, 0.18, hairTipMat);
-    addHairBlock(0.22, 0.05, 0.16, -0.02, 1.025, -0.18);
+    // Top cowlick tufts above crown (pivoted so they flutter in the breeze)
+    const cowlickPivot = new THREE.Group();
+    cowlickPivot.position.set(0, 1.0, 0);
+    headGroup.add(cowlickPivot);
+
+    const addTuftBlock = (
+      w: number,
+      h: number,
+      d: number,
+      x: number,
+      y: number,
+      z: number,
+      mat: THREE.Material = hairBlockMat
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y - 1.0, z);
+      cowlickPivot.add(mesh);
+    };
+
+    addTuftBlock(0.16, 0.07, 0.16, -0.18, 1.035, 0.12, hairTipMat);
+    addTuftBlock(0.18, 0.06, 0.16, 0.16, 1.03, 0.18, hairTipMat);
+    addTuftBlock(0.22, 0.05, 0.16, -0.02, 1.025, -0.18);
+
+    // Front bangs group so bangs catch subtle breeze flutter
+    const bangsPivot = new THREE.Group();
+    bangsPivot.position.set(0, 0.82, 0.44);
+    headGroup.add(bangsPivot);
+
+    const addBangBlock = (
+      w: number,
+      h: number,
+      d: number,
+      x: number,
+      y: number,
+      mat: THREE.Material = hairBlockMat
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y - 0.82, 0);
+      bangsPivot.add(mesh);
+    };
 
     // Non-overlapping front bangs flush at z=0.41..0.47, below y=0.82
-    addHairBlock(0.22, 0.18, 0.06, -0.35, 0.73, 0.44);
-    addHairBlock(0.18, 0.14, 0.06, -0.15, 0.75, 0.44, hairTipMat);
-    addHairBlock(0.2, 0.11, 0.06, 0.04, 0.765, 0.44);
-    addHairBlock(0.32, 0.16, 0.06, 0.3, 0.74, 0.44, hairTipMat);
+    addBangBlock(0.22, 0.18, 0.06, -0.35, 0.73);
+    addBangBlock(0.18, 0.14, 0.06, -0.15, 0.75, hairTipMat);
+    addBangBlock(0.2, 0.11, 0.06, 0.04, 0.765);
+    addBangBlock(0.32, 0.16, 0.06, 0.3, 0.74, hairTipMat);
 
     // Back hair behind head (z=-0.47..-0.41)
     addHairBlock(0.96, 0.52, 0.06, 0, 0.56, -0.44);
@@ -382,6 +445,22 @@ export default function VoxelHeroCharacter() {
     addHairBlock(0.05, 0.11, 0.1, -0.485, 0.525, 0.07);
 
     bodyRoot.add(headGroup);
+
+    // Tiny 3D wind-blown leaves drifting across the foreground around the character
+    const fgLeaves = Array.from({ length: 4 }, (_, idx) => {
+      const mat = new THREE.MeshLambertMaterial({
+        color: idx % 3 === 0 ? 0xf2f4df : idx % 2 === 0 ? 0x6ab834 : 0x8fd142,
+      });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 0.05), mat);
+      scene.add(mesh);
+      return {
+        mesh,
+        phase: idx * 1.7 + 0.4,
+        speed: 1.55 + idx * 0.32,
+        baseY: 0.45 + idx * 0.42,
+        baseZ: -0.6 + idx * 0.55,
+      };
+    });
 
     const JUMP_DURATION = 0.46;
     const targetPos = new THREE.Vector3(character.position.x, 0, character.position.z);
@@ -484,6 +563,14 @@ export default function VoxelHeroCharacter() {
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
+      // Left-to-right wind gust matching the background meadow breeze
+      const rawGust =
+        Math.sin(character.position.x * 0.9 - t * 1.35) * 0.55 +
+        Math.sin(character.position.x * 1.8 - t * 2.5 + 1.1) * 0.45;
+      const windGust = Math.max(0, rawGust * 0.5 + 0.5);
+      const windFlutter = Math.sin(t * 9.5 + character.position.x * 2.2) * 0.5 + 0.5;
+      const windPower = windGust * (0.65 + 0.35 * windFlutter);
+
       const dist = character.position.distanceTo(targetPos);
       if (isWalking && dist > 0.08) {
         const dir = tempVec.copy(targetPos).sub(character.position).normalize();
@@ -564,7 +651,9 @@ export default function VoxelHeroCharacter() {
           leftLegPivot.rotation.x *= 0.85;
           rightLegPivot.rotation.x *= 0.85;
           leftArmPivot.rotation.x *= 0.85;
-          leftArmPivot.rotation.z *= 0.82;
+          // Subtle left-to-right sleeve sway on resting arms
+          const sleeveTargetL = -0.02 - windPower * 0.05;
+          leftArmPivot.rotation.z += (sleeveTargetL - leftArmPivot.rotation.z) * 0.14;
           recoverScaleAndShadow();
 
           if (waveTimer > 0) {
@@ -577,7 +666,8 @@ export default function VoxelHeroCharacter() {
             isWalking = true;
           } else {
             resumeWalkAfterWave = false;
-            rightArmPivot.rotation.z *= 0.88;
+            const sleeveTargetR = 0.02 + windPower * 0.07;
+            rightArmPivot.rotation.z += (sleeveTargetR - rightArmPivot.rotation.z) * 0.12;
             rightArmPivot.rotation.x *= 0.85;
 
             // Autonomous end-to-end window width stroll when idle
@@ -598,6 +688,52 @@ export default function VoxelHeroCharacter() {
           bodyRoot.position.y = Math.sin(t * 2.4) * 0.025;
         }
       }
+
+      // Gentle downwind body lean & hair tuft flutter in the left-to-right breeze
+      const leanAngle = jumpTimer > 0 ? 0 : windPower * 0.042;
+      const bodyYawNow = character.rotation.y;
+      const targetBodyZ = -leanAngle * Math.cos(bodyYawNow);
+      const targetBodyX = leanAngle * Math.sin(bodyYawNow);
+      bodyRoot.rotation.z += (targetBodyZ - bodyRoot.rotation.z) * 0.14;
+      bodyRoot.rotation.x += (targetBodyX - bodyRoot.rotation.x) * 0.14;
+
+      const totalHeadYaw = bodyYawNow + headGroup.rotation.y;
+      const tuftLean = windPower * 0.18 + Math.sin(t * 11 + character.position.x) * 0.04 * windGust;
+      cowlickPivot.rotation.z += (-tuftLean * Math.cos(totalHeadYaw) - cowlickPivot.rotation.z) * 0.24;
+      cowlickPivot.rotation.x += (tuftLean * Math.sin(totalHeadYaw) - cowlickPivot.rotation.x) * 0.24;
+
+      const bangFlutter = windPower * 0.07;
+      bangsPivot.rotation.z += (-bangFlutter * Math.cos(totalHeadYaw) - bangsPivot.rotation.z) * 0.22;
+      bangsPivot.rotation.x += (bangFlutter * Math.sin(totalHeadYaw) - bangsPivot.rotation.x) * 0.22;
+
+      // Sync character lighting with drifting left-to-right meadow sun pools & grass bounce
+      const sunPool =
+        Math.sin(character.position.x * 0.65 - t * 0.55) * 0.5 +
+        0.5 * Math.sin(character.position.x * 1.2 - t * 0.35 + 0.8);
+      const dapple = THREE.MathUtils.clamp(sunPool * 0.5 + 0.5, 0, 1);
+      sun.intensity = 1.48 + dapple * 0.62;
+      sun.color.setRGB(1.0, 0.92 + dapple * 0.05, 0.72 + dapple * 0.12);
+      rimLight.intensity = 0.45 + dapple * 0.38;
+      hemi.intensity = 0.96 + dapple * 0.20;
+      meadowBounce.intensity = 0.35 + dapple * 0.28;
+      sunPatchMat.opacity = 0.08 + dapple * 0.16;
+      sunPatch.scale.setScalar(0.90 + dapple * 0.18);
+
+      // Animate foreground 3D leaves blowing past the character from left to right
+      const spanW = Math.max(2.6, camera.right + 1.2);
+      fgLeaves.forEach((leaf) => {
+        const progress = ((t * leaf.speed + leaf.phase) % (spanW * 2)) - spanW;
+        leaf.mesh.position.set(
+          progress,
+          leaf.baseY + Math.sin(t * 2.4 + leaf.phase) * 0.16 + Math.cos(t * 4.1 + progress) * 0.05,
+          leaf.baseZ
+        );
+        leaf.mesh.rotation.set(
+          t * 2.3 + leaf.phase,
+          t * 1.8 + leaf.phase * 1.3,
+          t * 3.1 + leaf.phase
+        );
+      });
 
       // Subtle depth scaling: slightly smaller as he walks back (-Z), slightly larger forward (+Z)
       const baseScale = 0.94;
